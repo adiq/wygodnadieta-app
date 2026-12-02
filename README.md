@@ -41,8 +41,14 @@ niebezpieczne ścieżki są odrzucane.
 
 ## Instalacja
 
-Pobierz instalator z zakładki **Actions → build → Artifacts** (albo z Releases dla tagów `v*`),
+Pobierz instalator z **Releases** (albo najnowszy build z **Actions → build → Artifacts**),
 uruchom `Wygodna Dieta Przypominajka_x.y.z_x64-setup.exe`, przy pierwszym uruchomieniu podaj e-mail i hasło do panelu.
+
+## Wydanie wersji
+
+Release powstaje z już zbudowanego i przetestowanego artefaktu, bez ponownego budowania:
+**Actions → release → Run workflow**, podaj ID uruchomienia `build` i tag (np. `v0.1.0`).
+Tag wskazuje commit, z którego zbudowano artefakt.
 
 ## Rozwój
 

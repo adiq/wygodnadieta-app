@@ -1,0 +1,53 @@
+name: release
+
+# Tworzy release z artefaktu już zbudowanego (i przetestowanego) przez workflow "build",
+# bez ponownego budowania. Tag wskazuje commit, z którego zbudowano artefakt.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'ID uruchomienia workflow "build" z przetestowanym instalatorem'
+        required: true
+      tag:
+        description: 'Tag wersji, np. v0.1.0'
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sprawdź build
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          info=$(gh run view "${{ inputs.run_id }}" --repo "${{ github.repository }}" --json conclusion,headSha,workflowName)
+          echo "$info"
+          test "$(jq -r .workflowName <<<"$info")" = "build" || { echo "To nie jest uruchomienie workflow build"; exit 1; }
+          test "$(jq -r .conclusion <<<"$info")" = "success" || { echo "Build nie zakończył się sukcesem"; exit 1; }
+          echo "sha=$(jq -r .headSha <<<"$info")" >> "$GITHUB_OUTPUT"
+
+      - name: Pobierz artefakt
+        uses: actions/download-artifact@v4
+        with:
+          name: wygodna-przypominajka-windows
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: dist
+
+      - name: Utwórz release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find dist -type f -name '*.exe' -print
+          mapfile -t files < <(find dist -type f -name '*.exe')
+          test ${#files[@]} -gt 0
+          gh release create "${{ inputs.tag }}" "${files[@]}" \
+            --repo "${{ github.repository }}" \
+            --target "${{ steps.run.outputs.sha }}" \
+            --title "${{ inputs.tag }}" \
+            --notes "Instalator: plik *-setup.exe. Zbudowane w uruchomieniu build #${{ inputs.run_id }} (commit ${{ steps.run.outputs.sha }})."
