@@ -38,7 +38,7 @@ pub async fn get_day_menu(app: AppHandle, state: S<'_>, day: String, pid: String
     }
     let m = state.client.day_menu(d, &pid).await.map_err(|e| e.to_string())?;
     if let Some(m) = &m {
-        // nie ruszamy flagi serwera — samo otwarcie nic nie zmienia
+        // nie ruszamy flagi serwera - samo otwarcie nic nie zmienia
         state.snapshot.lock().unwrap().menus.insert((m.date, m.pid.clone()), m.clone());
     }
     Ok(m)
@@ -120,7 +120,7 @@ pub fn credentials_status(state: S) -> CredStatus {
     }
 }
 
-/// Zapisuje login i hasło — najpierw sprawdza, że da się nimi zalogować.
+/// Zapisuje login i hasło - najpierw sprawdza, że da się nimi zalogować.
 #[tauri::command]
 pub async fn save_credentials(app: AppHandle, state: S<'_>, login: String, password: String) -> Result<Overview, String> {
     let creds = Credentials { login: login.trim().to_string(), password };

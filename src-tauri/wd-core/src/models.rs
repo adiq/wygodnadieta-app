@@ -51,7 +51,7 @@ pub struct FlexOptions {
     pub minute: u32,
     pub minimum_date: NaiveDate,
     pub maximum_date: NaiveDate,
-    /// (klucz, wartość) z `blocked_days` — semantyka jak w `flex-menu.js`.
+    /// (klucz, wartość) z `blocked_days` - semantyka jak w `flex-menu.js`.
     pub blocked_days: Vec<(NaiveDateTime, NaiveDateTime)>,
 }
 
@@ -81,7 +81,7 @@ pub struct Variant {
     pub reheat: bool,
     pub photo_version: Option<String>,
     pub rating: Option<f64>,
-    /// Pełna nazwa dania (`meal.name`) — `name` bywa ucięta.
+    /// Pełna nazwa dania (`meal.name`) - `name` bywa ucięta.
     pub full_name: Option<String>,
 }
 

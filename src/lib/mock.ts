@@ -8,7 +8,7 @@ import type { DayMenu, DayStatus, Overview, Settings } from './types';
 import { toYmd, ymd } from './format';
 
 const params = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
-/** ?now=2026-12-02T10:00 — pozwala „przestawić zegar” podglądu */
+/** ?now=2026-12-02T10:00 - pozwala „przestawić zegar” podglądu */
 const NOW = params.get('now') ? new Date(params.get('now')!) : new Date('2026-12-02T10:40:00');
 const noCreds = params.has('nocreds');
 

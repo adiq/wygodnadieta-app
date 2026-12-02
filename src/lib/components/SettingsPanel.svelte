@@ -63,7 +63,7 @@
           <div class="avatar">{(overview.login ?? '?')[0].toUpperCase()}</div>
           <div class="who">
             <b>{overview.login}</b>
-            <span class:ok={overview.logged_in}>{overview.logged_in ? 'Zalogowano' : 'Sesja wygasła — zaloguję automatycznie'} · ostatnie sprawdzenie {relTime(overview.updated_at)}</span>
+            <span class:ok={overview.logged_in}>{overview.logged_in ? 'Zalogowano' : 'Sesja wygasła - zaloguję automatycznie'} · ostatnie sprawdzenie {relTime(overview.updated_at)}</span>
           </div>
         </div>
         <div class="row">
@@ -108,15 +108,15 @@
           <select class="input sel" bind:value={s.check_interval_hours}>
             {#each [1, 2, 3, 4, 6, 8, 12] as h}<option value={h}>{h} h</option>{/each}
           </select>
-          <span class="lbl desc small">(blisko terminu — co 30 min)</span>
+          <span class="lbl desc small">(blisko terminu - co 30 min)</span>
         </div>
         <label class="switch"><input type="checkbox" bind:checked={s.autostart} /> <span>Uruchamiaj z Windows (w zasobniku, bez okna)</span></label>
-        <label class="switch"><input type="checkbox" bind:checked={s.flag_counts_as_done} /> <span>Uznawaj dzień za wybrany, gdy serwer pokazuje zmianę — nawet przy niepełnym wyborze</span></label>
+        <label class="switch"><input type="checkbox" bind:checked={s.flag_counts_as_done} /> <span>Uznawaj dzień za wybrany, gdy serwer pokazuje zmianę - nawet przy niepełnym wyborze</span></label>
       </section>
 
       <section class="safety">
         <h3><Icon name="lock" size={15} /> Bezpieczeństwo</h3>
-        <p class="desc">Aplikacja może wyłącznie czytać menu, wybierać dania i przenosić dni (po podglądzie i potwierdzeniu). Anulowanie zamówienia, zmiana diety, adresu i koszyk są zablokowane w kodzie — takie żądanie nie wyjdzie do sieci.</p>
+        <p class="desc">Aplikacja może wyłącznie czytać menu, wybierać dania i przenosić dni (po podglądzie i potwierdzeniu). Anulowanie zamówienia, zmiana diety, adresu i koszyk są zablokowane w kodzie - takie żądanie nie wyjdzie do sieci.</p>
       </section>
     {/if}
   </div>

@@ -90,7 +90,7 @@
   <main class="welcome">
     <div class="card">
       <img src="/logo.png" alt="" class="logo" />
-      <h1>Wygodna Dieta — Przypominajka</h1>
+      <h1>Wygodna Dieta - Przypominajka</h1>
       <p>Pilnuje, żebyś zawsze wybrał menu z wyprzedzeniem. Działa w tle i przypomina, zanim minie termin wyboru.</p>
       <LoginForm onsaved={(o) => { setOverview(o); toast('Zalogowano ✓'); }} />
     </div>
@@ -127,7 +127,7 @@
         {#if ov.days.length}
           <DayList days={ov.days} {selected} onselect={(d) => (selected = key(d))} />
         {:else}
-          <div class="nolist">{ov.updated_at ? 'Brak nadchodzących dostaw.' : 'Brak danych — kliknij „Sprawdź teraz”.'}</div>
+          <div class="nolist">{ov.updated_at ? 'Brak nadchodzących dostaw.' : 'Brak danych - kliknij „Sprawdź teraz”.'}</div>
         {/if}
       </div>
 

@@ -16,7 +16,7 @@
     const t = p + f + c || 1;
     return { p: (p / t) * 100, f: (f / t) * 100, c: (c / t) * 100 };
   });
-  const fmt = (n: number | null) => (n == null ? '–' : n.toLocaleString('pl-PL', { maximumFractionDigits: 1 }));
+  const fmt = (n: number | null) => (n == null ? '-' : n.toLocaleString('pl-PL', { maximumFractionDigits: 1 }));
 </script>
 
 <div
@@ -53,7 +53,7 @@
     <div class="name" title={name}>{name}</div>
 
     <div class="stats">
-      <span class="kcal"><Icon name="flame" size={13} /> {v.kcal != null ? Math.round(v.kcal / 10) * 10 : '–'} kcal</span>
+      <span class="kcal"><Icon name="flame" size={13} /> {v.kcal != null ? Math.round(v.kcal / 10) * 10 : '-'} kcal</span>
       <span class="m"><b>B</b> {fmt(v.proteins)} g</span>
       <span class="m"><b>T</b> {fmt(v.fat)} g</span>
       <span class="m"><b>W</b> {fmt(v.carbo)} g</span>

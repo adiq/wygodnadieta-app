@@ -8,7 +8,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let page = c.orders().await?;
     println!("zamówień: {}, dni: {}, min: {:?}", page.orders.len(), page.days.len(), page.minimum_date);
     let o = c.flex_options().await?;
-    println!("okno: {} – {}", o.minimum_date, o.maximum_date);
+    println!("okno: {} - {}", o.minimum_date, o.maximum_date);
     for d in page.days.iter().filter(|d| cutoff::in_window(d.date, &o)) {
         let m = c.day_menu(d.date, &d.pid).await?;
         let n = m.as_ref().map(|m| m.chosen_count()).unwrap_or(0);

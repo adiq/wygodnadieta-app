@@ -1,6 +1,6 @@
 //! Twarda bariera bezpieczeństwa: każde żądanie wychodzące do wygodnadieta.pl
 //! musi przejść przez [`check`]. Dzięki temu aplikacja fizycznie nie jest w stanie
-//! anulować zamówienia, zmienić diety, adresu itp. — nawet przez błąd w kodzie.
+//! anulować zamówienia, zmienić diety, adresu itp. - nawet przez błąd w kodzie.
 
 use std::fmt;
 
@@ -45,7 +45,7 @@ const ALLOW: &[(Method, Rule, &[&str])] = &[
     (Method::Post, Rule::Exact("/pl/konto/przenies_dzien"), &["s"]),
 ];
 
-/// Słowa, które nigdy nie mogą pojawić się w URL ani treści żądania —
+/// Słowa, które nigdy nie mogą pojawić się w URL ani treści żądania -
 /// niezależnie od allowlisty (druga, niezależna warstwa).
 const DENY_SUBSTRINGS: &[&str] = &[
     "anuluj", "cancel", "zmien_", "koszyk", "cart", "reorder", "rezygn", "delete", "usun",
@@ -83,7 +83,7 @@ pub fn check(method: Method, url: &url::Url, body: &str) -> Result<(), Blocked> 
         if lower_url.contains(bad) {
             return Err(blocked(method, full, format!("zakazane słowo w URL: {bad}")));
         }
-        // Treść logowania zawiera hasło użytkownika — nie skanujemy jej, żeby
+        // Treść logowania zawiera hasło użytkownika - nie skanujemy jej, żeby
         // hasło zawierające np. "cart" nie blokowało logowania.
         if url.path() != "/pl/popuplogin" && lower_body.contains(bad) {
             return Err(blocked(method, full, format!("zakazane słowo w treści: {bad}")));

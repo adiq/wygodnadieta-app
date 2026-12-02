@@ -1,7 +1,7 @@
-//! Termin wyboru menu — port `$.FlexMenu.calculateRemainingTime` z `flex-menu.js`.
+//! Termin wyboru menu - port `$.FlexMenu.calculateRemainingTime` z `flex-menu.js`.
 //!
 //! Dla dnia dostawy D cofamy się o `back` dni, nie licząc niedziel
-//! (+1, jeśli D to niedziela — dostawa niedzielna przychodzi w sobotę),
+//! (+1, jeśli D to niedziela - dostawa niedzielna przychodzi w sobotę),
 //! i ustawiamy godzinę `hour:minute` czasu polskiego.
 
 use crate::models::FlexOptions;

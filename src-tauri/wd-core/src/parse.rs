@@ -245,7 +245,7 @@ pub fn change_meal_ok(body: &str) -> Result<bool, ParseError> {
     Ok(success(&v))
 }
 
-/// Odpowiedź symulacji `przenies_dzien?s=1` — logika jak w panelu.
+/// Odpowiedź symulacji `przenies_dzien?s=1` - logika jak w panelu.
 pub fn move_simulation(body: &str) -> Result<MoveSimulation, ParseError> {
     let v: Value = serde_json::from_str(body)?;
     let ok = v.get("status").map(flag).unwrap_or(false);

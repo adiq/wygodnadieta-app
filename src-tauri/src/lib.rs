@@ -76,7 +76,7 @@ pub fn run() {
         .expect("błąd uruchamiania aplikacji");
 
     app.run(|_app, event| {
-        // Zamknięcie ostatniego okna nie kończy aplikacji — działa dalej w zasobniku.
+        // Zamknięcie ostatniego okna nie kończy aplikacji - działa dalej w zasobniku.
         if let tauri::RunEvent::ExitRequested { api, code, .. } = event {
             if code.is_none() {
                 api.prevent_exit();

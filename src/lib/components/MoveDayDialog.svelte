@@ -109,7 +109,7 @@
       {#if !sim.ok}
         <div class="error big"><Icon name="alert" size={18} />
           {#if sim.info === 'moveday_flex_day_exists'}
-            Na ten dzień masz już inną dietę z wyborem menu. Jeden użytkownik nie może mieć dwóch takich diet tego samego dnia — wybierz inny termin.
+            Na ten dzień masz już inną dietę z wyborem menu. Jeden użytkownik nie może mieć dwóch takich diet tego samego dnia - wybierz inny termin.
           {:else}
             Serwer nie pozwala na tę zmianę{sim.info ? ` (${sim.info})` : ''}.
           {/if}
@@ -146,7 +146,7 @@
         <div class="okbox"><div class="okicon"><Icon name="check" size={26} stroke={3} /></div><b>Dzień przeniesiony</b><span>{shortDate(day.date)} → {shortDate(target!)} · zweryfikowano w panelu</span></div>
       {:else}
         <div class="error big"><Icon name="alert" size={18} />
-          <div><b>Weryfikacja po zmianie wykazała problem — dalsze zapisy zostały zablokowane do restartu aplikacji.</b>
+          <div><b>Weryfikacja po zmianie wykazała problem - dalsze zapisy zostały zablokowane do restartu aplikacji.</b>
             <ul>{#each result.problems as p}<li>{p}</li>{/each}</ul>
             Sprawdź zamówienie w panelu WWW.</div>
         </div>

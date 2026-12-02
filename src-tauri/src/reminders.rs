@@ -66,7 +66,7 @@ fn should_refresh(state: &AppState) -> bool {
     } else {
         chrono::Duration::hours(settings.check_interval_hours.max(1) as i64)
     };
-    // Nowe menu zwykle pojawia się po zmianie dnia — odśwież raz po północy.
+    // Nowe menu zwykle pojawia się po zmianie dnia - odśwież raz po północy.
     let new_day = last.with_timezone(&Local).date_naive() != Local::now().date_naive();
     age >= interval || new_day
 }
@@ -107,7 +107,7 @@ pub fn evaluate(app: &AppHandle, state: &AppState, ov: &Overview) {
     let today = now_local.date_naive().to_string();
 
     if ov.updated_at.is_none() {
-        // Brak danych — przypomnij o konfiguracji raz dziennie.
+        // Brak danych - przypomnij o konfiguracji raz dziennie.
         if !ov.has_credentials && !quiet {
             let send = state.with_local(|l| {
                 let first = l.last_digest.as_deref() != Some(&today);
@@ -117,7 +117,7 @@ pub fn evaluate(app: &AppHandle, state: &AppState, ov: &Overview) {
                 first
             });
             if send {
-                notify::show(app, "Wygodna Dieta — skonfiguruj aplikację", "Podaj login i hasło, żeby przypominać o wyborze menu.", None, None);
+                notify::show(app, "Wygodna Dieta - skonfiguruj aplikację", "Podaj login i hasło, żeby przypominać o wyborze menu.", None, None);
             }
         }
         return;
@@ -155,7 +155,7 @@ pub fn evaluate(app: &AppHandle, state: &AppState, ov: &Overview) {
         due.sort_by_key(|(d, _)| d.deadline);
         let (first, _) = due[0];
         let title = format!(
-            "Wybierz menu na {} — zostało {}",
+            "Wybierz menu na {} - zostało {}",
             day_label(first),
             first.deadline.map(left_label).unwrap_or_default()
         );
@@ -189,7 +189,7 @@ pub fn evaluate(app: &AppHandle, state: &AppState, ov: &Overview) {
                         notify::show(
                             app,
                             &format!("Nowe menu na {} jest już dostępne", day_label(d)),
-                            "Wybierz posiłki z wyprzedzeniem — masz pełny wybór dań.",
+                            "Wybierz posiłki z wyprzedzeniem - masz pełny wybór dań.",
                             Some(other_pending(ov)),
                             Some((d.date.to_string(), d.pid.clone())),
                         );
@@ -241,7 +241,7 @@ pub fn dni(n: usize) -> &'static str {
     }
 }
 
-/// „Za godzinę” — po godzinie przypomina ponownie, z aktualnym czasem do terminu,
+/// „Za godzinę” - po godzinie przypomina ponownie, z aktualnym czasem do terminu,
 /// o ile dzień nadal czeka na wybór.
 #[allow(dead_code)]
 pub fn snooze(app: &AppHandle, original: (String, String, Option<String>), target: Option<(String, String)>) {
@@ -258,7 +258,7 @@ pub fn snooze(app: &AppHandle, original: (String, String, Option<String>), targe
                     notify::show(
                         &app,
                         &format!(
-                            "Wybierz menu na {} — zostało {}",
+                            "Wybierz menu na {} - zostało {}",
                             day_label(d),
                             d.deadline.map(left_label).unwrap_or_default()
                         ),

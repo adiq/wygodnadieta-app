@@ -19,7 +19,7 @@ pub enum DayState {
     Todo,
     /// Użytkownik świadomie zostawił wybór domyślny.
     AcceptedDefault,
-    /// Termin minął — zmiany niemożliwe.
+    /// Termin minął - zmiany niemożliwe.
     Locked,
     /// Menu jeszcze nieopublikowane (dzień poza oknem wyboru).
     NotYetAvailable,

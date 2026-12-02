@@ -16,11 +16,11 @@ pub struct Settings {
     pub check_interval_hours: u32,
     /// Progi przypomnień przed terminem wyboru (w godzinach).
     pub remind_hours_before: Vec<u32>,
-    /// Codzienne podsumowanie o tej godzinie (0–23), `None` = wyłączone.
+    /// Codzienne podsumowanie o tej godzinie (0-23), `None` = wyłączone.
     pub daily_digest_hour: Option<u32>,
     /// Powiadomienie, gdy pojawi się menu na nowy dzień.
     pub notify_new_menu: bool,
-    /// Cisza nocna (godziny lokalne) — wyjątek: ostatni próg przed terminem.
+    /// Cisza nocna (godziny lokalne) - wyjątek: ostatni próg przed terminem.
     pub quiet_from: u32,
     pub quiet_to: u32,
     /// Uruchamiaj z Windows.
@@ -62,7 +62,7 @@ pub struct DayLocal {
 #[serde(default)]
 pub struct LocalState {
     pub days: BTreeMap<String, DayLocal>,
-    /// Ostatnia znana `maximum_date` — do powiadomień o nowym menu.
+    /// Ostatnia znana `maximum_date` - do powiadomień o nowym menu.
     pub last_max_date: Option<String>,
     /// Data (YYYY-MM-DD) ostatniego codziennego podsumowania.
     pub last_digest: Option<String>,

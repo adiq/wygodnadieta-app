@@ -17,12 +17,12 @@ Wspólne dla wszystkich: host `https://www.wygodnadieta.pl`, ciasteczko sesji `w
 | # | Metoda i ścieżka | Parametry | Odpowiedź / uwagi |
 |---|---|---|---|
 | R1 | `POST /pl/popuplogin` | `login`, `pass` | `{data:""}` przy sukcesie, `{data:"komunikat", suggest_reset}` przy błędzie. Bez reCAPTCHA. |
-| R2 | `GET /pl/konto/zamowienia` | – | HTML. Bez sesji zwraca 302 na `/?autologin=1` (detekcja wygaśnięcia). Zawiera: `tr.order-row[data-id, data-designation_id, data-starts, data-ends]` + status w 5. kolumnie; per zamówienie `input#period-inp_{pid}` (lista dat CSV); per dzień `input.day_{pid}_{YYYY-MM-DD}[data-pid, data-order-id, data-flex, data-weekday, data-hour, data-diet, data-flex_preference, data-flex-changed-date]`; `var minimum_date_str` (najwcześniejszy dzień do modyfikacji); link `/pl/konto/menu/{designation_id}`. |
-| R3 | `POST /flexmenu/options` | – | `{success, data:{back:2, hour:"16:00", minimum_date, maximum_date, blocked_days:{}}}`. Okno wyboru to `minimum_date…maximum_date` (dziś 12-04…12-12). |
+| R2 | `GET /pl/konto/zamowienia` | - | HTML. Bez sesji zwraca 302 na `/?autologin=1` (detekcja wygaśnięcia). Zawiera: `tr.order-row[data-id, data-designation_id, data-starts, data-ends]` + status w 5. kolumnie; per zamówienie `input#period-inp_{pid}` (lista dat CSV); per dzień `input.day_{pid}_{YYYY-MM-DD}[data-pid, data-order-id, data-flex, data-weekday, data-hour, data-diet, data-flex_preference, data-flex-changed-date]`; `var minimum_date_str` (najwcześniejszy dzień do modyfikacji); link `/pl/konto/menu/{designation_id}`. |
+| R3 | `POST /flexmenu/options` | - | `{success, data:{back:2, hour:"16:00", minimum_date, maximum_date, blocked_days:{}}}`. Okno wyboru to `minimum_date…maximum_date` (dziś 12-04…12-12). |
 | R4 | `POST /pl/flexmenu/menu` | `date=YYYY-MM-DD`, `pid` | `{success, data:[meal], trans:{…}}`. `meal = {id, name, variants:[…]}`. `variant = {id, name, name_en, composition, kcal, proteins, fat, fat_saturated, carbo, sugar, salt, allergens, attributes:[{id,name}], active:"0"/"1", preferred:"0"/"1", photo_version, meal:{id, average_rating, name}}`. Poza oknem zwraca `success:false`. Wczytanie menu nie zmienia stanu po stronie serwera (sprawdzone). |
-| R5 | `GET /menu_photo/{variantId}?v={photo_version}` | – | `image/webp` (~100 kB), działa bez sesji. |
-| R6 | `GET /files/attributes/{attrId}.png` | – | Ikony atrybutów (wegański, bez glutenu…). |
-| R7 | `GET /pl/konto/menu/{designation_id}` | – | HTML z menu dostarczonym (przeszłe dni) i ocenami. Niepotrzebne w MVP. |
+| R5 | `GET /menu_photo/{variantId}?v={photo_version}` | - | `image/webp` (~100 kB), działa bez sesji. |
+| R6 | `GET /files/attributes/{attrId}.png` | - | Ikony atrybutów (wegański, bez glutenu…). |
+| R7 | `GET /pl/konto/menu/{designation_id}` | - | HTML z menu dostarczonym (przeszłe dni) i ocenami. Niepotrzebne w MVP. |
 
 **Status dnia: trzy niezależne wskaźniki** (zweryfikowane testowym zapisem 4.12):
 1. **Serwerowa flaga dnia** `data-flex-changed-date` w R2. Zmienia się z 0 na 1 po pierwszym `change_meal` dla tego dnia. **Samo wczytanie menu (R4) jej nie ustawia**, co sprawdziłem: po wczytaniu 12-04…12-12 flaga była 1 tylko dla dnia, w którym był zapis. Strona ustawia ją po otwarciu menu wyłącznie lokalnie w JS. Koszt: jeden GET na wszystkie dni.

@@ -4,7 +4,7 @@
 use tauri::AppHandle;
 
 pub fn show(app: &AppHandle, title: &str, body: &str, footer: Option<String>, target: Option<(String, String)>) {
-    log::info!("powiadomienie: {title} — {body}");
+    log::info!("powiadomienie: {title} - {body}");
     imp::show(app, title, body, footer, target);
 }
 

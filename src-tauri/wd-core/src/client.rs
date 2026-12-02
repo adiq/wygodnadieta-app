@@ -23,7 +23,7 @@ pub enum Error {
     Http(#[from] reqwest::Error),
     #[error(transparent)]
     Parse(#[from] parse::ParseError),
-    #[error("brak zapisanego loginu i hasła — uzupełnij je w ustawieniach")]
+    #[error("brak zapisanego loginu i hasła - uzupełnij je w ustawieniach")]
     NoCredentials,
     #[error("logowanie nieudane: {0}")]
     LoginFailed(String),
@@ -78,7 +78,7 @@ pub struct WdClient {
 
 enum Resp {
     Ok(String),
-    /// 3xx — z adresem przekierowania.
+    /// 3xx - z adresem przekierowania.
     Redirect(String),
 }
 
@@ -215,7 +215,7 @@ impl WdClient {
             let plain = regex::Regex::new(r"<[^>]+>").unwrap().replace_all(&msg, " ").to_string();
             return Err(Error::LoginFailed(plain.split_whitespace().collect::<Vec<_>>().join(" ")));
         }
-        // Serwer potrafi zwrócić pusty komunikat także przy złych danych — weryfikujemy.
+        // Serwer potrafi zwrócić pusty komunikat także przy złych danych - weryfikujemy.
         match self.send(Method::Get, "/pl/konto/zamowienia", &[], false).await? {
             Resp::Ok(html) => {
                 self.logged_in.store(true, Ordering::Relaxed);
@@ -243,7 +243,7 @@ impl WdClient {
         }
     }
 
-    /// `/flexmenu/*` zwraca `success:false` zarówno bez sesji, jak i poza oknem —
+    /// `/flexmenu/*` zwraca `success:false` zarówno bez sesji, jak i poza oknem -
     /// więc przy `None` sprawdzamy sesję i próbujemy jeszcze raz.
     async fn post_json_with_relogin(&self, path: &str, form: &[(&str, &str)]) -> Result<(String, bool)> {
         let first = self.post_json(path, form).await?;
@@ -299,7 +299,7 @@ impl WdClient {
         let opts = self.flex_options().await?;
         if !crate::cutoff::in_window(date, &opts) {
             return Err(Error::Precondition(format!(
-                "dzień {date} jest poza oknem wyboru ({} – {})",
+                "dzień {date} jest poza oknem wyboru ({} - {})",
                 opts.minimum_date, opts.maximum_date
             )));
         }
@@ -343,7 +343,7 @@ impl WdClient {
         Ok(after)
     }
 
-    /// Krok 1 przeniesienia dnia — symulacja (nic nie zmienia).
+    /// Krok 1 przeniesienia dnia - symulacja (nic nie zmienia).
     pub async fn simulate_move(&self, pid: &str, from: NaiveDate, to: NaiveDate) -> Result<MoveSimulation> {
         self.ensure_writes_allowed()?;
         let page = self.orders().await?;
@@ -363,7 +363,7 @@ impl WdClient {
         Ok(sim)
     }
 
-    /// Krok 2 — właściwe przeniesienie. Wymaga udanej symulacji tych samych dni
+    /// Krok 2 - właściwe przeniesienie. Wymaga udanej symulacji tych samych dni
     /// w ciągu ostatnich 10 minut. Po operacji weryfikuje stan zamówień.
     pub async fn confirm_move(&self, pid: &str, from: NaiveDate, to: NaiveDate) -> Result<MoveResult> {
         self.ensure_writes_allowed()?;

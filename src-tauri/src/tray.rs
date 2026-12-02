@@ -23,7 +23,7 @@ pub fn init(app: &AppHandle) -> tauri::Result<()> {
 
     TrayIconBuilder::with_id(TRAY_ID)
         .icon(Image::from_bytes(ICON_OK)?)
-        .tooltip("Wygodna Dieta — sprawdzam…")
+        .tooltip("Wygodna Dieta - sprawdzam…")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, ev| match ev.id().as_ref() {
@@ -59,15 +59,15 @@ pub fn update(app: &AppHandle, ov: &Overview) {
     let Some(tray) = app.tray_by_id(TRAY_ID) else { return };
     let (icon, tip) = if ov.updated_at.is_none() {
         let msg = ov.error.clone().unwrap_or_else(|| "brak danych".into());
-        (ICON_ALERT, format!("Wygodna Dieta — {msg}"))
+        (ICON_ALERT, format!("Wygodna Dieta - {msg}"))
     } else if ov.pending_count > 0 {
         let next = ov.next_deadline.map(reminders::left_label).unwrap_or_default();
         (
             ICON_ALERT,
-            format!("Wygodna Dieta — {} {} bez wyboru, najbliższy termin za {next}", ov.pending_count, reminders::dni(ov.pending_count)),
+            format!("Wygodna Dieta - {} {} bez wyboru, najbliższy termin za {next}", ov.pending_count, reminders::dni(ov.pending_count)),
         )
     } else {
-        (ICON_OK, "Wygodna Dieta — wszystko wybrane ✓".to_string())
+        (ICON_OK, "Wygodna Dieta - wszystko wybrane ✓".to_string())
     };
     if let Ok(img) = Image::from_bytes(icon) {
         let _ = tray.set_icon(Some(img));

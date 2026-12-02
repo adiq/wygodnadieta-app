@@ -112,7 +112,7 @@
     <div class="deadline" class:red={left !== null && left < 24 && day.state !== 'done' && editable} class:done={day.state === 'done'} class:closed={!day.editable}>
       {#if day.state === 'not_yet_available'}
         <Icon name="hourglass" size={18} />
-        <div><b>Menu jeszcze niedostępne</b><span>pojawi się ok. {availableFrom ? shortDate(availableFrom) : '—'}</span></div>
+        <div><b>Menu jeszcze niedostępne</b><span>pojawi się ok. {availableFrom ? shortDate(availableFrom) : '-'}</span></div>
       {:else if !day.editable}
         <Icon name="lock" size={18} />
         <div><b>Wybór zamknięty</b><span>termin minął{day.deadline ? ` (${deadlineLabel(day.deadline)})` : ''}</span></div>
@@ -121,7 +121,7 @@
         <div><b>Wszystko wybrane</b><span>zmiany możliwe do {deadlineLabel(day.deadline!)}</span></div>
       {:else if day.deadline}
         <Icon name="clock" size={18} />
-        <div><b>Zostało {timeLeft(day.deadline, now)}</b><span>na wybór — do {deadlineLabel(day.deadline)}</span></div>
+        <div><b>Zostało {timeLeft(day.deadline, now)}</b><span>na wybór - do {deadlineLabel(day.deadline)}</span></div>
       {/if}
     </div>
   </header>
@@ -129,9 +129,9 @@
   <div class="toolbar">
     <div class="indicators">
       <span class="chip" class:green={chosen === total && total > 0} class:amber={chosen > 0 && chosen < total} class:red={chosen === 0 && editable && total > 0}>
-        <Icon name="check" size={12} stroke={3} /> Posiłki {chosen}/{total || '–'}
+        <Icon name="check" size={12} stroke={3} /> Posiłki {chosen}/{total || '-'}
       </span>
-      <span class="chip" class:green={day.server_flag} title="Flaga z panelu (data-flex-changed-date). Ustawia się po pierwszym zapisie wyboru — samo otwarcie menu jej nie zmienia.">
+      <span class="chip" class:green={day.server_flag} title="Flaga z panelu (data-flex-changed-date). Ustawia się po pierwszym zapisie wyboru - samo otwarcie menu jej nie zmienia.">
         <Icon name="cloud" size={12} /> Serwer: {day.server_flag ? 'zmieniano' : 'bez zmian'}
       </span>
       <span class="chip" class:green={!!day.local.opened_at} title="Lokalny stan aplikacji">
@@ -143,7 +143,7 @@
     </div>
     <div class="actions">
       {#if editable && day.state !== 'done'}
-        <button class="btn sm" class:on={day.local.accept_default} onclick={toggleDefault} title="Nie przypominaj o tym dniu — zostanie wybór wg Twojej preferencji">
+        <button class="btn sm" class:on={day.local.accept_default} onclick={toggleDefault} title="Nie przypominaj o tym dniu - zostanie wybór wg Twojej preferencji">
           <Icon name="bell" size={14} /> {day.local.accept_default ? 'Przypominaj znowu' : 'Zostaw domyślne'}
         </button>
       {/if}
@@ -175,9 +175,9 @@
       </div>
       <p class="hint">
         {#if editable}
-          Kliknij danie, aby je wybrać — zapisuje się od razu, jak w panelu. Zdjęcia poglądowe.
+          Kliknij danie, aby je wybrać - zapisuje się od razu, jak w panelu. Zdjęcia poglądowe.
         {:else}
-          Podgląd — zmiany na ten dzień nie są już możliwe.
+          Podgląd - zmiany na ten dzień nie są już możliwe.
         {/if}
       </p>
     {/if}

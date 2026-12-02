@@ -1,6 +1,6 @@
 import type { DayMenu, MoveResult, MoveSimulation, Overview, Settings } from './types';
 
-/** W aplikacji Tauri — prawdziwy backend; w zwykłej przeglądarce — dane testowe (podgląd UI). */
+/** W aplikacji Tauri - prawdziwy backend; w zwykłej przeglądarce - dane testowe (podgląd UI). */
 export const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
 async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
