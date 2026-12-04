@@ -1,9 +1,11 @@
+mod archive;
 mod commands;
 mod notify;
 mod reminders;
 mod state;
 mod store;
 mod tray;
+mod update;
 mod window;
 
 use state::AppState;
@@ -38,9 +40,34 @@ pub fn run() {
     }
 
     let app = builder
+        // Zdjęcia dań i ikony idą przez własny protokół: najpierw z dysku (podgląd
+        // offline), a gdy pliku nie ma - przez klienta z allowlistą, z zapisem na dysk.
+        .register_asynchronous_uri_scheme_protocol("wdimg", |ctx, request, responder| {
+            let app = ctx.app_handle().clone();
+            let path = request.uri().path().to_string();
+            tauri::async_runtime::spawn(async move {
+                let image = match app.try_state::<Arc<AppState>>() {
+                    Some(state) => state.inner().clone().image(&path).await,
+                    None => None,
+                };
+                let response = match image {
+                    Some((bytes, mime)) => tauri::http::Response::builder()
+                        .status(200)
+                        .header("Content-Type", mime)
+                        .header("Cache-Control", "max-age=604800")
+                        .body(bytes),
+                    None => tauri::http::Response::builder().status(404).body(Vec::new()),
+                };
+                if let Ok(r) = response {
+                    responder.respond(r);
+                }
+            });
+        })
         .setup(|app| {
             let dir = app.path().app_config_dir()?;
             let state = Arc::new(AppState::new(store::Files::new(dir)));
+            // Wersja z tauri.conf.json - to ją porównujemy z wydaniami na GitHubie.
+            state.update.lock().unwrap().current = app.package_info().version.to_string();
             app.manage(state.clone());
 
             // Domyślnie włącz autostart przy pierwszym uruchomieniu.
@@ -49,6 +76,7 @@ pub fn run() {
                 let _ = app.autolaunch().enable();
             }
 
+            notify::init(app.handle());
             tray::init(app.handle())?;
             let hidden = std::env::args().any(|a| a == HIDDEN_ARG);
             if !hidden {
@@ -62,6 +90,13 @@ pub fn run() {
             commands::refresh,
             commands::get_day_menu,
             commands::choose_meal,
+            commands::rate_meal,
+            commands::test_notification,
+            commands::storage_info,
+            commands::update_status,
+            commands::check_update,
+            commands::set_update_token,
+            commands::install_update,
             commands::set_accept_default,
             commands::simulate_move,
             commands::confirm_move,

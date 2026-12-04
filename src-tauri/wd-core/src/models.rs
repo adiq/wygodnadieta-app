@@ -1,4 +1,4 @@
-use chrono::{NaiveDate, NaiveDateTime};
+use chrono::{DateTime, NaiveDate, NaiveDateTime, Utc};
 use serde::{Deserialize, Serialize};
 
 /// Zamówienie z listy w panelu.
@@ -83,6 +83,9 @@ pub struct Variant {
     pub rating: Option<f64>,
     /// Pełna nazwa dania (`meal.name`) - `name` bywa ucięta.
     pub full_name: Option<String>,
+    /// Ocena użytkownika ze strony „Twoje menu” (tylko dania, które były w dostawie).
+    #[serde(default)]
+    pub my_rating: Option<RatingSlot>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -98,12 +101,30 @@ impl Meal {
     }
 }
 
+/// Skąd pochodzi menu pokazywane w aplikacji.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MenuSource {
+    /// Prosto z panelu (`/pl/flexmenu/menu`) - dzień jest w oknie wyboru.
+    #[default]
+    Live,
+    /// Kopia zapisana lokalnie - panel nie zwraca już menu tego dnia albo brak sieci.
+    Archive,
+    /// Odtworzone ze strony „Twoje menu” - tylko dania z dostawy, bez pozostałych wariantów.
+    Delivered,
+}
+
 /// Menu jednego dnia (`/pl/flexmenu/menu`).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct DayMenu {
     pub date: NaiveDate,
     pub pid: String,
     pub meals: Vec<Meal>,
+    #[serde(default)]
+    pub source: MenuSource,
+    /// Kiedy pobrano z panelu.
+    #[serde(default)]
+    pub fetched_at: Option<DateTime<Utc>>,
 }
 
 impl DayMenu {
@@ -124,4 +145,49 @@ pub struct MoveSimulation {
     /// `old_discount_code_is_master == 0` → zamówienie z CRM, serwer nie symuluje ceny.
     pub crm_without_price_simulation: bool,
     pub raw: serde_json::Value,
+}
+
+/// Miejsce na ocenę dania (`div.rating` na stronie „Twoje menu”).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct RatingSlot {
+    /// Identyfikator dania - ten sam co `Variant::id`.
+    pub menu_name_id: String,
+    pub product_id: String,
+    pub designation_id: String,
+    /// Znacznik czasu ze strony, odsyłany bez zmian przy zapisie oceny.
+    pub modified: String,
+    /// 0 = brak oceny, 1-5 = liczba gwiazdek.
+    pub rating: u8,
+    pub comment: String,
+    /// Czy panel nadal pozwala ocenić to danie (jest na aktualnej stronie „Twoje menu”).
+    #[serde(default)]
+    pub editable: bool,
+}
+
+/// Posiłek ze strony „Twoje menu” - to, co faktycznie jest w dostawie.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct MyMeal {
+    /// Nazwa posiłku, np. „Śniadanie”.
+    pub kind: String,
+    pub name: String,
+    pub kcal: Option<f64>,
+    pub proteins: Option<f64>,
+    pub fat: Option<f64>,
+    pub fat_saturated: Option<f64>,
+    pub carbo: Option<f64>,
+    pub sugar: Option<f64>,
+    pub salt: Option<f64>,
+    pub allergens: Vec<String>,
+    pub composition: Option<String>,
+    /// Danie do podgrzania (gwiazdka przy nazwie).
+    pub reheat: bool,
+    pub rating: Option<RatingSlot>,
+}
+
+/// Jeden dzień ze strony „Twoje menu” (`GET /pl/konto/menu/{designation_id}`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct MyMenuDay {
+    pub date: NaiveDate,
+    pub diet: String,
+    pub meals: Vec<MyMeal>,
 }

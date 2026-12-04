@@ -105,3 +105,39 @@ fn verify_move_detects_problems() {
     after.orders.remove(0);
     assert!(!verify_move(&before, &after, "21434765", d("2026-12-10"), d("2027-01-04")).is_empty());
 }
+
+#[test]
+fn parses_my_menu_page() {
+    let days = parse::my_menu(&fx("twoje_menu.html")).unwrap();
+    assert_eq!(days.iter().map(|x| x.date).collect::<Vec<_>>(), [d("2026-12-04"), d("2026-12-08")]);
+
+    let today = &days[0];
+    assert_eq!(today.diet, "Z wyborem menu 2500 kcal");
+    assert_eq!(today.meals.iter().map(|m| m.kind.as_str()).collect::<Vec<_>>(),
+        ["Śniadanie", "Drugie śniadanie", "Obiad", "Podwieczorek", "Kolacja", "Przekąska"]);
+    let b = &today.meals[0];
+    assert_eq!(b.name, "Pasta jajeczna ze szczypiorkiem, plasterki sera mimolette, pomidorki koktajlowe, pieczywo żytnie");
+    assert_eq!(b.kcal, Some(540.0));
+    assert_eq!((b.fat, b.fat_saturated, b.carbo, b.sugar, b.proteins, b.salt),
+        (Some(31.2), Some(12.7), Some(29.5), Some(5.2), Some(32.8), Some(2.29)));
+    assert_eq!(b.allergens, ["zboża zawierające gluten", "jaja", "mleko", "gorczyca"]);
+    assert!(b.composition.as_deref().unwrap().starts_with("jaja kurze gotowane"));
+    let r = b.rating.as_ref().unwrap();
+    assert_eq!((r.menu_name_id.as_str(), r.product_id.as_str(), r.designation_id.as_str(), r.modified.as_str()),
+        ("368962", "327", "122128", "1796425200"));
+    assert_eq!(r.rating, 4);
+    assert_eq!(r.comment, "Bardzo dobre, mogłoby być cieplejsze");
+    assert!(r.editable);
+    // pozostałe dania z dostawy: miejsce na ocenę jest, oceny jeszcze nie ma
+    assert!(today.meals[1..].iter().all(|m| m.rating.as_ref().is_some_and(|r| r.rating == 0 && r.comment.is_empty())));
+
+    // przyszły dzień: dania są, ocen jeszcze nie można wystawić
+    let future = &days[1];
+    assert_eq!(future.meals.len(), 6);
+    assert!(future.meals.iter().all(|m| m.rating.is_none()));
+    // gwiazdka przy nazwie = danie do podgrzania; nie należy do nazwy
+    assert!(future.meals.iter().any(|m| m.reheat));
+    assert!(future.meals.iter().all(|m| !m.name.ends_with('*') && !m.name.is_empty()));
+
+    assert!(parse::my_menu("<html><body>logowanie</body></html>").is_err());
+}

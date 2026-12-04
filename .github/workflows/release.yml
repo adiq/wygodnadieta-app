@@ -9,8 +9,12 @@ on:
         description: 'ID uruchomienia workflow "build" z przetestowanym instalatorem'
         required: true
       tag:
-        description: 'Tag wersji, np. v0.1.0'
+        description: 'Tag wersji, np. v0.2.0 (musi zgadzać się z wersją w instalatorze)'
         required: true
+      notes:
+        description: 'Co nowego (pokaże się w aplikacji przy propozycji aktualizacji)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -39,15 +43,31 @@ jobs:
           github-token: ${{ github.token }}
           path: dist
 
+      # Aplikacja porównuje swoją wersję z tagiem najnowszego wydania. Gdyby tag był wyższy
+      # niż wersja w instalatorze, po aktualizacji proponowałaby tę samą aktualizację w kółko.
+      - name: Sprawdź zgodność tagu z wersją instalatora
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          version="${TAG#v}"
+          find dist -type f -name '*.exe' -print
+          if ! find dist -type f -name "*_${version}_x64-setup.exe" | grep -q .; then
+            echo "Tag $TAG nie pasuje do wersji instalatora. Podbij wersję w package.json, src-tauri/tauri.conf.json i src-tauri/Cargo.toml albo popraw tag."
+            exit 1
+          fi
+
       - name: Utwórz release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          NOTES: ${{ inputs.notes }}
         run: |
-          find dist -type f -name '*.exe' -print
           mapfile -t files < <(find dist -type f -name '*.exe')
           test ${#files[@]} -gt 0
-          gh release create "${{ inputs.tag }}" "${files[@]}" \
+          footer="Instalator: plik *-setup.exe. Zbudowane w uruchomieniu build #${{ inputs.run_id }} (commit ${{ steps.run.outputs.sha }})."
+          if [ -n "$NOTES" ]; then body="$NOTES"$'\n\n'"$footer"; else body="$footer"; fi
+          gh release create "$TAG" "${files[@]}" \
             --repo "${{ github.repository }}" \
             --target "${{ steps.run.outputs.sha }}" \
-            --title "${{ inputs.tag }}" \
-            --notes "Instalator: plik *-setup.exe. Zbudowane w uruchomieniu build #${{ inputs.run_id }} (commit ${{ steps.run.outputs.sha }})."
+            --title "$TAG" \
+            --notes "$body"

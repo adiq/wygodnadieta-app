@@ -1,13 +1,16 @@
 //! Trwałe dane: ustawienia, stan lokalny dni (JSON w katalogu aplikacji)
 //! oraz dane logowania (Menedżer poświadczeń Windows przez `keyring`).
 
+use chrono::{DateTime, NaiveDate, Utc};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::collections::BTreeMap;
+use wd_core::MyMenuDay;
 use std::path::{Path, PathBuf};
 
 const KEYRING_SERVICE: &str = "WygodnaReminder";
 const KEYRING_CREDS: &str = "credentials";
 const KEYRING_SESSION: &str = "session";
+const KEYRING_GITHUB: &str = "github-token";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -27,6 +30,10 @@ pub struct Settings {
     pub autostart: bool,
     /// Traktuj dzień jako „OK”, gdy flaga serwera = 1, nawet jeśli nie wszystkie posiłki mają wybór.
     pub flag_counts_as_done: bool,
+    /// Ile dni wstecz trzymać zapisane menu i zdjęcia (0 = bez limitu).
+    pub history_days: u32,
+    /// Sprawdzaj nowe wersje aplikacji i proponuj aktualizację.
+    pub auto_update_check: bool,
 }
 
 impl Default for Settings {
@@ -40,11 +47,14 @@ impl Default for Settings {
             quiet_to: 8,
             autostart: true,
             flag_counts_as_done: false,
+            history_days: 90,
+            auto_update_check: true,
         }
     }
 }
 
-/// Lokalny stan dnia (klucz: `YYYY-MM-DD|pid`).
+/// Lokalny stan dnia. Klucz: `YYYY-MM-DD_zamówienie_produkt` (jak w archiwum menu);
+/// starsze wersje używały `YYYY-MM-DD|pid`, ale `pid` potrafi się zmienić po stronie panelu.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct DayLocal {
@@ -68,25 +78,99 @@ pub struct LocalState {
     pub last_digest: Option<String>,
 }
 
+/// Klucz stanu lokalnego dnia: stabilny + ewentualny klucz ze starszej wersji.
+#[derive(Debug, Clone)]
+pub struct LocalKey {
+    pub key: String,
+    pub legacy: Option<String>,
+}
+
 impl LocalState {
-    pub fn key(date: &str, pid: &str) -> String {
-        format!("{date}|{pid}")
+    pub fn day_mut(&mut self, k: &LocalKey) -> &mut DayLocal {
+        if !self.days.contains_key(&k.key) {
+            if let Some(old) = k.legacy.as_ref().and_then(|l| self.days.remove(l)) {
+                self.days.insert(k.key.clone(), old);
+            }
+        }
+        self.days.entry(k.key.clone()).or_default()
     }
-    pub fn day_mut(&mut self, date: &str, pid: &str) -> &mut DayLocal {
-        self.days.entry(Self::key(date, pid)).or_default()
-    }
-    pub fn day(&self, date: &str, pid: &str) -> DayLocal {
-        self.days.get(&Self::key(date, pid)).cloned().unwrap_or_default()
+    pub fn day(&self, k: &LocalKey) -> DayLocal {
+        self.days
+            .get(&k.key)
+            .or_else(|| k.legacy.as_ref().and_then(|l| self.days.get(l)))
+            .cloned()
+            .unwrap_or_default()
     }
     /// Usuwa wpisy starsze niż 60 dni.
-    pub fn prune(&mut self, today: chrono::NaiveDate) {
+    pub fn prune(&mut self, today: NaiveDate) {
         let limit = today - chrono::Duration::days(60);
         self.days.retain(|k, _| {
-            k.split('|')
-                .next()
-                .and_then(|d| chrono::NaiveDate::parse_from_str(d, "%Y-%m-%d").ok())
-                .is_none_or(|d| d >= limit)
+            k.get(..10).and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()).is_none_or(|d| d >= limit)
         });
+    }
+}
+
+/// Zapisane lokalnie dni ze strony „Twoje menu” (dania z dostawy i oceny).
+/// Strona pokazuje tylko kilkanaście dni, więc starsze trzymamy sami.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct MyMenuStore {
+    pub fetched_at: Option<DateTime<Utc>>,
+    /// Dni obecne na stronie przy ostatnim pobraniu - tylko dla nich panel przyjmuje oceny.
+    pub live_dates: Vec<NaiveDate>,
+    pub days: BTreeMap<NaiveDate, Vec<MyMenuDay>>,
+}
+
+impl MyMenuStore {
+    /// Scala świeżo pobraną stronę z zapisanymi dniami.
+    pub fn merge(&mut self, fetched: Vec<MyMenuDay>, now: DateTime<Utc>) {
+        let mut fresh: BTreeMap<NaiveDate, Vec<MyMenuDay>> = BTreeMap::new();
+        for d in fetched {
+            fresh.entry(d.date).or_default().push(d);
+        }
+        for (date, mut list) in fresh.clone() {
+            // Strona nie zawsze odsyła uwagi wpisane przy ocenie - nie gubimy tych, które znamy.
+            if let Some(old) = self.days.get(&date) {
+                let known: Vec<(&str, &str)> = old
+                    .iter()
+                    .flat_map(|d| d.meals.iter())
+                    .filter_map(|m| m.rating.as_ref())
+                    .filter(|r| !r.comment.is_empty())
+                    .map(|r| (r.menu_name_id.as_str(), r.comment.as_str()))
+                    .collect();
+                for r in list.iter_mut().flat_map(|d| d.meals.iter_mut()).filter_map(|m| m.rating.as_mut()) {
+                    if r.comment.is_empty() && r.rating > 0 {
+                        if let Some((_, c)) = known.iter().find(|(id, _)| *id == r.menu_name_id) {
+                            r.comment = c.to_string();
+                        }
+                    }
+                }
+            }
+            self.days.insert(date, list);
+        }
+        self.live_dates = fresh.into_keys().collect();
+        self.fetched_at = Some(now);
+    }
+
+    /// Dzień z dostawy pasujący do diety (gdy tego samego dnia są dwie diety).
+    /// Drugi element: czy dzień jest na aktualnej stronie (można oceniać).
+    pub fn day(&self, date: NaiveDate, diet: &str) -> Option<(&MyMenuDay, bool)> {
+        let list = self.days.get(&date)?;
+        let d = list.iter().find(|d| d.diet.trim().eq_ignore_ascii_case(diet.trim())).or_else(|| list.first())?;
+        Some((d, self.live_dates.contains(&date)))
+    }
+
+    pub fn slot_mut(&mut self, date: NaiveDate, menu_name_id: &str) -> Option<&mut wd_core::RatingSlot> {
+        self.days
+            .get_mut(&date)?
+            .iter_mut()
+            .flat_map(|d| d.meals.iter_mut())
+            .filter_map(|m| m.rating.as_mut())
+            .find(|r| r.menu_name_id == menu_name_id)
+    }
+
+    pub fn prune(&mut self, limit: NaiveDate) {
+        self.days.retain(|d, _| *d >= limit);
     }
 }
 
@@ -98,6 +182,9 @@ impl Files {
     pub fn new(dir: PathBuf) -> Self {
         let _ = std::fs::create_dir_all(&dir);
         Self { dir }
+    }
+    pub fn dir(&self) -> &Path {
+        &self.dir
     }
     fn path(&self, name: &str) -> PathBuf {
         self.dir.join(name)
@@ -161,5 +248,21 @@ pub fn load_session() -> Option<String> {
 pub fn save_session(v: &str) {
     if let Some(e) = entry(KEYRING_SESSION) {
         let _ = e.set_password(v);
+    }
+}
+
+/// Token GitHuba do sprawdzania aktualizacji w prywatnym repozytorium.
+pub fn load_github_token() -> Option<String> {
+    entry(KEYRING_GITHUB)?.get_password().ok().filter(|t| !t.is_empty())
+}
+
+pub fn save_github_token(token: Option<&str>) -> Result<(), String> {
+    let e = entry(KEYRING_GITHUB).ok_or("Menedżer poświadczeń niedostępny")?;
+    match token {
+        Some(t) => e.set_password(t).map_err(|e| format!("nie udało się zapisać tokenu: {e}")),
+        None => {
+            let _ = e.delete_credential();
+            Ok(())
+        }
     }
 }

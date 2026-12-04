@@ -1,4 +1,4 @@
-import type { DayMenu, MoveResult, MoveSimulation, Overview, Settings } from './types';
+import type { DayMenu, MoveResult, MoveSimulation, Overview, Settings, StorageInfo, UpdateInfo } from './types';
 
 /** W aplikacji Tauri - prawdziwy backend; w zwykłej przeglądarce - dane testowe (podgląd UI). */
 export const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
@@ -26,7 +26,15 @@ export const api = {
   saveSettings: (settings: Settings) => call<Settings>('save_settings', { settings }),
   saveCredentials: (login: string, password: string) => call<Overview>('save_credentials', { login, password }),
   clearCredentials: () => call<Overview>('clear_credentials'),
-  takePendingNavigation: () => call<[string, string] | null>('take_pending_navigation')
+  takePendingNavigation: () => call<[string, string] | null>('take_pending_navigation'),
+  rateMeal: (day: string, pid: string, menuNameId: string, rating: number, comment: string) =>
+    call<DayMenu>('rate_meal', { day, pid, menuNameId, rating, comment }),
+  testNotification: () => call<void>('test_notification'),
+  storageInfo: () => call<StorageInfo>('storage_info'),
+  updateStatus: () => call<UpdateInfo>('update_status'),
+  checkUpdate: () => call<UpdateInfo>('check_update'),
+  setUpdateToken: (token: string | null) => call<UpdateInfo>('set_update_token', { token }),
+  installUpdate: () => call<void>('install_update')
 };
 
 export async function on<T>(event: string, cb: (payload: T) => void): Promise<() => void> {

@@ -19,10 +19,10 @@ Wspólne dla wszystkich: host `https://www.wygodnadieta.pl`, ciasteczko sesji `w
 | R1 | `POST /pl/popuplogin` | `login`, `pass` | `{data:""}` przy sukcesie, `{data:"komunikat", suggest_reset}` przy błędzie. Bez reCAPTCHA. |
 | R2 | `GET /pl/konto/zamowienia` | - | HTML. Bez sesji zwraca 302 na `/?autologin=1` (detekcja wygaśnięcia). Zawiera: `tr.order-row[data-id, data-designation_id, data-starts, data-ends]` + status w 5. kolumnie; per zamówienie `input#period-inp_{pid}` (lista dat CSV); per dzień `input.day_{pid}_{YYYY-MM-DD}[data-pid, data-order-id, data-flex, data-weekday, data-hour, data-diet, data-flex_preference, data-flex-changed-date]`; `var minimum_date_str` (najwcześniejszy dzień do modyfikacji); link `/pl/konto/menu/{designation_id}`. |
 | R3 | `POST /flexmenu/options` | - | `{success, data:{back:2, hour:"16:00", minimum_date, maximum_date, blocked_days:{}}}`. Okno wyboru to `minimum_date…maximum_date` (dziś 12-04…12-12). |
-| R4 | `POST /pl/flexmenu/menu` | `date=YYYY-MM-DD`, `pid` | `{success, data:[meal], trans:{…}}`. `meal = {id, name, variants:[…]}`. `variant = {id, name, name_en, composition, kcal, proteins, fat, fat_saturated, carbo, sugar, salt, allergens, attributes:[{id,name}], active:"0"/"1", preferred:"0"/"1", photo_version, meal:{id, average_rating, name}}`. Poza oknem zwraca `success:false`. Wczytanie menu nie zmienia stanu po stronie serwera (sprawdzone). |
+| R4 | `POST /pl/flexmenu/menu` | `date=YYYY-MM-DD`, `pid` | `{success, data:[meal], trans:{…}}`. `meal = {id, name, variants:[…]}`. `variant = {id, name, name_en, composition, kcal, proteins, fat, fat_saturated, carbo, sugar, salt, allergens, attributes:[{id,name}], active:"0"/"1", preferred:"0"/"1", photo_version, meal:{id, average_rating, name}}`. Poza oknem zwraca `success:false` - **także dla dni po terminie wyboru** (sprawdzone 2026-12-04: `minimum_date` = 12-08, dni 12-04…12-07 już bez menu), dlatego aplikacja zapisuje menu lokalnie. Wczytanie menu nie zmienia stanu po stronie serwera (sprawdzone). |
 | R5 | `GET /menu_photo/{variantId}?v={photo_version}` | - | `image/webp` (~100 kB), działa bez sesji. |
 | R6 | `GET /files/attributes/{attrId}.png` | - | Ikony atrybutów (wegański, bez glutenu…). |
-| R7 | `GET /pl/konto/menu/{designation_id}` | - | HTML z menu dostarczonym (przeszłe dni) i ocenami. Niepotrzebne w MVP. |
+| R7 | `GET /pl/konto/menu/{designation_id}` | - | HTML „Twoje menu”: dni od ok. 3 dni wstecz do ok. 10 naprzód, `div.slide[data-date]` z posiłkami (`.type`, `.kcal`, `.description`, `.nutrient`, `.allergens`, `.composition`). To, co faktycznie jest w dostawie - także gdy nic nie wybrano (danie domyślne). Dla dni dostarczonych (dziś i kilka wstecz) każdy posiłek ma `div.rating[data-menu_name_id, data-product_id, data-designation_id, data-modified, data-rating]` + `textarea.rating-description-input`. `menu_name_id` = `variant.id` z R4. Gwiazdka na końcu nazwy = danie do podgrzania. |
 
 **Status dnia: trzy niezależne wskaźniki** (zweryfikowane testowym zapisem 4.12):
 1. **Serwerowa flaga dnia** `data-flex-changed-date` w R2. Zmienia się z 0 na 1 po pierwszym `change_meal` dla tego dnia. **Samo wczytanie menu (R4) jej nie ustawia**, co sprawdziłem: po wczytaniu 12-04…12-12 flaga była 1 tylko dla dnia, w którym był zapis. Strona ustawia ją po otwarciu menu wyłącznie lokalnie w JS. Koszt: jeden GET na wszystkie dni.
@@ -41,6 +41,10 @@ W UI: pasek dni pokazuje flagę serwera (●/○), licznik X/6 i ikonę „oglą
 | W2a | `POST /pl/konto/przenies_dzien?s=1` | `o_pid`, `day_from`, `day_to`, `balance=0`, `designation_id` | **Symulacja**: `{status, orders:{…old_price,new_price,old_promo,old_discount_code_is_master}, info}`. Błąd `info=="moveday_flex_day_exists"` oznacza, że na docelowy dzień jest już inna dieta z wyborem. |
 | W2b | `POST /pl/konto/przenies_dzien` | jak wyżej | **Właściwe przeniesienie** (zwykły submit formularza, przekierowanie). Docelowy dzień: od `minimum_date` z R3, maksymalnie `minimum_date + 94` dni; nie może być dniem już zajętym w zamówieniu; przy niedzieli dostawa w sobotę. Zmiana może wpłynąć na cenę (promocja „Więcej za mniej”, cena miesięczna przy ≥ 20 dniach roboczych), więc aplikacja **zawsze** pokazuje komunikat z W2a i wymaga potwierdzenia. |
 
+| W3 | `POST /konto/change_rating` | `rating` (1-5), `menu_name_id`, `product_id`, `designation_id`, `description` (uwagi, do 200 znaków), `modified` (z `data-modified`) | Ocena dania z dostawy, `{success}`. Strona wysyła to po kliknięciu gwiazdki; przycisk „Zapisz” wysyła to samo ponownie z uwagami. Aplikacja po zapisie pobiera R7 i sprawdza `data-rating`. ⚠️ Zapis **nie był testowany na żywo** (to byłaby prawdziwa ocena w imieniu użytkownika). |
+
+**`pid` nie jest stały.** Między 2026-12-02 a 2026-12-04 `pid` bieżącego zamówienia zmienił się z 21434765 na 21435237 (zamówienie przeszło do realizacji), a `order_id` (478162) został. Dane lokalne są więc kluczowane `data_zamówienie_produkt`, nie `pid`.
+
 ### 2.3 ⛔ Zakazane (blocklist w kodzie)
 | Ścieżka | Co robi |
 |---|---|
@@ -49,7 +53,7 @@ W UI: pasek dni pokazuje flagę serwera (●/○), licznik X/6 i ikonę „oglą
 | `/pl/konto/zmien_adres` | zmiana adresu |
 | `/pl/konto/zmien_preferencje` | zmiana preferencji wyboru |
 | `/pl/koszyk*`, `/pl/cart_*` | koszyk i ponowne zamówienie (`reorder`) |
-| `/konto/change_rating`, `/days_extra_info/approve`, `/touch` | oceny, potwierdzenia, tracking; niepotrzebne |
+| `/days_extra_info/approve`, `/touch` | potwierdzenia, tracking; niepotrzebne |
 
 ## 3. Architektura
 

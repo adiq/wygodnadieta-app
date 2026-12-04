@@ -2,14 +2,34 @@
 
 use crate::state::{AppState, DayStatus, Overview};
 use crate::{notify, window};
+use wd_core::schedule;
 use chrono::{DateTime, Datelike, Local, Timelike, Utc};
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager};
 
 const TICK: Duration = Duration::from_secs(5 * 60);
 
+/// Co ile sprawdzać, czy na GitHubie jest nowsze wydanie.
+const UPDATE_CHECK: Duration = Duration::from_secs(12 * 3600);
+
 pub fn spawn(app: AppHandle) {
+    let updates = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(Duration::from_secs(30)).await;
+        loop {
+            let state = updates.state::<Arc<AppState>>().inner().clone();
+            if state.settings().auto_update_check {
+                let info = state.check_update().await;
+                if info.available {
+                    log::info!("dostępna nowa wersja: {:?}", info.latest);
+                }
+                let _ = updates.emit("update", &info);
+            }
+            tokio::time::sleep(UPDATE_CHECK).await;
+        }
+    });
     tauri::async_runtime::spawn(async move {
         // Krótka pauza po starcie systemu, żeby sieć zdążyła wstać.
         tokio::time::sleep(Duration::from_secs(5)).await;
@@ -21,14 +41,23 @@ pub fn spawn(app: AppHandle) {
 }
 
 /// Jeden cykl: ewentualne odświeżenie + przypomnienia + ikona w zasobniku.
+///
+/// Przypomnienia liczą się zawsze - także gdy odświeżenie się nie udało (brak sieci
+/// tuż po starcie systemu): wtedy na podstawie danych zapisanych lokalnie.
 pub async fn tick(app: &AppHandle) {
     let state = app.state::<Arc<AppState>>().inner().clone();
-    if should_refresh(&state) {
-        let _ = state.refresh().await;
+    if should_refresh(&state) && state.refresh().await.is_ok() {
+        spawn_prefetch(&state);
     }
     let ov = state.overview();
     evaluate(app, &state, &ov);
     publish(app, &ov);
+}
+
+/// Dociąga w tle zdjęcia dań, żeby podgląd działał bez sieci.
+fn spawn_prefetch(state: &Arc<AppState>) {
+    let state = state.clone();
+    tauri::async_runtime::spawn(async move { state.prefetch_images().await });
 }
 
 /// Wysyła aktualny stan do UI i ikony.
@@ -40,6 +69,9 @@ pub fn publish(app: &AppHandle, ov: &Overview) {
 pub async fn refresh_now(app: &AppHandle) -> Result<Overview, String> {
     let state = app.state::<Arc<AppState>>().inner().clone();
     let res = state.refresh().await;
+    if res.is_ok() {
+        spawn_prefetch(&state);
+    }
     let ov = state.overview();
     evaluate(app, &state, &ov);
     publish(app, &ov);
@@ -50,11 +82,17 @@ fn should_refresh(state: &AppState) -> bool {
     let settings = state.settings();
     let last_ok = state.snapshot.lock().unwrap().at;
     let last_attempt = *state.last_attempt.lock().unwrap();
-    // Po błędzie nie męczymy serwera częściej niż co 15 minut.
+    // Po błędzie: pierwsze próby co tyknięcie (sieć po starcie albo wybudzeniu wstaje
+    // z opóźnieniem), potem nie częściej niż co 15 minut.
     if let Some(a) = last_attempt {
-        if a.elapsed() < Duration::from_secs(15 * 60) && state.last_error.lock().unwrap().is_some() {
+        let wait = if state.failures.load(Ordering::Relaxed) <= 3 { 4 * 60 } else { 15 * 60 };
+        if a.elapsed() < Duration::from_secs(wait) && state.last_error.lock().unwrap().is_some() {
             return false;
         }
+    }
+    // Po uruchomieniu zawsze pytamy panel - dane z dysku mogą być sprzed kilku dni.
+    if last_attempt.is_none() {
+        return true;
     }
     let Some(last) = last_ok else { return true };
     let age = Utc::now() - last;
@@ -123,37 +161,44 @@ pub fn evaluate(app: &AppHandle, state: &AppState, ov: &Overview) {
         return;
     }
 
-    // 1) Progi przed terminem.
-    let mut thresholds = s.remind_hours_before.clone();
-    thresholds.sort_unstable();
-    let last_call = thresholds.first().copied().unwrap_or(2);
-    let mut due: Vec<(&DayStatus, u32)> = Vec::new();
+    // Pierwsza ocena po starcie aplikacji nadrabia zaległe przypomnienia także w ciszy nocnej.
+    let just_started = !state.reminders_started.swap(true, Ordering::Relaxed);
+
+    // 1) Progi przed terminem - także te przegapione, gdy komputer był wyłączony.
+    let thresholds = s.remind_hours_before.clone();
+    let last_call = thresholds.iter().copied().min().unwrap_or(2);
+    let mut due: Vec<(&DayStatus, schedule::Hit)> = Vec::new();
     for d in ov.days.iter().filter(|d| d.needs_action()) {
         let Some(dl) = d.deadline else { continue };
-        let hours_left = (dl - Utc::now()).num_minutes() as f64 / 60.0;
-        let hit = thresholds.iter().copied().find(|t| hours_left <= *t as f64 && !d.local.notified.contains(&t.to_string()));
-        if let Some(t) = hit {
-            if quiet && t != last_call {
-                continue;
+        let hours_left = (dl - Utc::now()).num_seconds() as f64 / 3600.0;
+        if let Some(hit) = schedule::due(hours_left, &thresholds, &d.local.notified) {
+            if schedule::allowed(&hit, quiet, last_call, just_started) {
+                due.push((d, hit));
             }
-            due.push((d, t));
         }
     }
     if !due.is_empty() {
+        let digest_time = s.daily_digest_hour.is_some_and(|h| now_local.hour() >= h);
+        let max_date = ov.options.as_ref().map(|o| o.maximum_date.to_string());
         state.with_local(|l| {
-            for (d, _) in &due {
-                let hours_left = d.deadline.map(|dl| (dl - Utc::now()).num_minutes() as f64 / 60.0).unwrap_or(0.0);
-                let entry = l.day_mut(&d.date.to_string(), &d.pid);
-                // Oznacz wszystkie progi, które już minęły, żeby nie wysyłać ich hurtem.
-                for t in &thresholds {
-                    if hours_left <= *t as f64 && !entry.notified.contains(&t.to_string()) {
+            for (d, hit) in &due {
+                let entry = l.day_mut(&state.local_key_for(d.date, &d.pid));
+                for t in &hit.mark {
+                    if !entry.notified.contains(&t.to_string()) {
                         entry.notified.push(t.to_string());
                     }
                 }
             }
+            // To powiadomienie zastępuje pozostałe - bez serii dymków jeden po drugim.
+            if digest_time {
+                l.last_digest = Some(today.clone());
+            }
+            if max_date.is_some() {
+                l.last_max_date = max_date.clone();
+            }
         });
         due.sort_by_key(|(d, _)| d.deadline);
-        let (first, _) = due[0];
+        let (first, hit) = &due[0];
         let title = format!(
             "Wybierz menu na {} - zostało {}",
             day_label(first),
@@ -167,7 +212,14 @@ pub fn evaluate(app: &AppHandle, state: &AppState, ov: &Overview) {
             let rest: Vec<String> = due[1..].iter().map(|(d, _)| day_label(d)).collect();
             body.push_str(&format!(" Także: {}.", rest.join(", ")));
         }
-        notify::show(app, &title, &body, Some(other_pending(ov)), Some((first.date.to_string(), first.pid.clone())));
+        if hit.overdue {
+            body.push_str(" Zaległe przypomnienie.");
+        }
+        let mut footer = other_pending(ov);
+        if ov.offline {
+            footer.push_str(" · brak sieci, dane zapisane lokalnie");
+        }
+        notify::show(app, &title, &body, Some(footer), Some((first.date.to_string(), first.pid.clone())));
         return;
     }
 

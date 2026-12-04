@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { DayMenu, DayStatus, FlexOptions } from '$lib/types';
   import { api } from '$lib/api';
-  import { MEAL_SHORT, deadlineLabel, hoursLeft, longDate, relTime, shortDate, timeLeft, toYmd, ymd } from '$lib/format';
+  import { MEAL_SHORT, deadlineLabel, hoursLeft, longDate, plural, relTime, shortDate, timeLeft, toYmd, ymd } from '$lib/format';
   import Icon from './Icon.svelte';
   import VariantCard from './VariantCard.svelte';
 
@@ -19,6 +19,7 @@
   let menu = $state<DayMenu | null>(null);
   let loading = $state(false);
   let error = $state<string | null>(null);
+  /** Indeks posiłku albo -1 = „Twoje menu” (wszystkie dania z dostawy na jednym ekranie). */
   let tab = $state(0);
   let busy = $state<string | null>(null);
   let zoom = $state<string | null>(null);
@@ -52,7 +53,8 @@
       onloaded();
       if (!fresh) {
         const firstOpen = m?.meals.findIndex((x) => !x.variants.some((v) => v.active)) ?? -1;
-        tab = firstOpen >= 0 ? firstOpen : 0;
+        const closed = !day.editable && !!m?.meals.some((x) => x.variants.some((v) => v.active));
+        tab = closed ? -1 : firstOpen >= 0 ? firstOpen : 0;
       }
     } catch (e) {
       error = String(e);
@@ -61,8 +63,19 @@
     }
   }
 
-  const editable = $derived(day.editable && !locked);
-  const meal = $derived(menu?.meals[tab] ?? null);
+  const editable = $derived(day.editable && !locked && menu?.source !== 'delivered');
+  const meal = $derived(tab >= 0 ? (menu?.meals[tab] ?? null) : null);
+  const past = $derived(day.state === 'delivered');
+  /** Dania, które są (albo były) w dostawie - po jednym na posiłek. */
+  const delivered = $derived(
+    menu && (!day.editable || menu.source === 'delivered')
+      ? menu.meals.flatMap((m) => m.variants.filter((v) => v.active).map((v) => ({ meal: m, v })))
+      : []
+  );
+  /** Samo „Twoje menu”, bez pozostałych wariantów - nie ma czego przeglądać w zakładkach. */
+  const deliveredOnly = $derived(menu?.source === 'delivered');
+  const slots = $derived(delivered.map((d) => d.v.my_rating).filter((r) => !!r && r.editable));
+  const rated = $derived(slots.filter((r) => r!.rating > 0).length);
   const chosen = $derived(menu ? menu.meals.filter((m) => m.variants.some((v) => v.active)).length : (day.chosen ?? 0));
   const total = $derived(menu?.meals.length ?? day.total ?? 0);
   const kcalSum = $derived(menu ? menu.meals.reduce((s, m) => s + (m.variants.find((v) => v.active)?.kcal ?? 0), 0) : 0);
@@ -94,6 +107,16 @@
     }
   }
 
+  async function rate(menuNameId: string, rating: number, comment: string) {
+    try {
+      menu = await api.rateMeal(day.date, day.pid, menuNameId, rating, comment);
+      ontoast(comment ? 'Ocena i uwagi zapisane ✓' : 'Ocena zapisana ✓');
+      onloaded();
+    } catch (e) {
+      ontoast(String(e), 'err');
+    }
+  }
+
   async function toggleDefault() {
     await api.setAcceptDefault(day.date, day.pid, !day.local.accept_default);
   }
@@ -105,12 +128,15 @@
       <h1>{longDate(day.date)}</h1>
       <div class="sub">
         <span><Icon name="leaf" size={13} /> {day.diet}</span>
-        <span><Icon name="truck" size={14} /> dostawa do {day.delivery_hour}</span>
+        {#if day.delivery_hour}<span><Icon name="truck" size={14} /> dostawa do {day.delivery_hour}</span>{/if}
       </div>
     </div>
 
     <div class="deadline" class:red={left !== null && left < 24 && day.state !== 'done' && editable} class:done={day.state === 'done'} class:closed={!day.editable}>
-      {#if day.state === 'not_yet_available'}
+      {#if past}
+        <Icon name="truck" size={18} />
+        <div><b>Dostarczone</b><span>podgląd z danych zapisanych lokalnie</span></div>
+      {:else if day.state === 'not_yet_available'}
         <Icon name="hourglass" size={18} />
         <div><b>Menu jeszcze niedostępne</b><span>pojawi się ok. {availableFrom ? shortDate(availableFrom) : '-'}</span></div>
       {:else if !day.editable}
@@ -128,15 +154,33 @@
 
   <div class="toolbar">
     <div class="indicators">
-      <span class="chip" class:green={chosen === total && total > 0} class:amber={chosen > 0 && chosen < total} class:red={chosen === 0 && editable && total > 0}>
-        <Icon name="check" size={12} stroke={3} /> Posiłki {chosen}/{total || '-'}
-      </span>
-      <span class="chip" class:green={day.server_flag} title="Flaga z panelu (data-flex-changed-date). Ustawia się po pierwszym zapisie wyboru - samo otwarcie menu jej nie zmienia.">
-        <Icon name="cloud" size={12} /> Serwer: {day.server_flag ? 'zmieniano' : 'bez zmian'}
-      </span>
-      <span class="chip" class:green={!!day.local.opened_at} title="Lokalny stan aplikacji">
-        <Icon name="eye" size={12} /> {day.local.changed_at ? `zmieniono ${relTime(day.local.changed_at)}` : day.local.opened_at ? `oglądane ${relTime(day.local.opened_at)}` : 'nieoglądane'}
-      </span>
+      {#if day.editable}
+        <span class="chip" class:green={chosen === total && total > 0} class:amber={chosen > 0 && chosen < total} class:red={chosen === 0 && editable && total > 0}>
+          <Icon name="check" size={12} stroke={3} /> Posiłki {chosen}/{total || '-'}
+        </span>
+        <span class="chip" class:green={day.server_flag} title="Flaga z panelu (data-flex-changed-date). Ustawia się po pierwszym zapisie wyboru - samo otwarcie menu jej nie zmienia.">
+          <Icon name="cloud" size={12} /> Serwer: {day.server_flag ? 'zmieniano' : 'bez zmian'}
+        </span>
+        <span class="chip" class:green={!!day.local.opened_at} title="Lokalny stan aplikacji">
+          <Icon name="eye" size={12} /> {day.local.changed_at ? `zmieniono ${relTime(day.local.changed_at)}` : day.local.opened_at ? `oglądane ${relTime(day.local.opened_at)}` : 'nieoglądane'}
+        </span>
+      {:else if total > 0}
+        <span class="chip"><Icon name="truck" size={12} /> {delivered.length} {plural(delivered.length, 'danie', 'dania', 'dań')} w dostawie</span>
+      {/if}
+      {#if slots.length > 0}
+        <span class="chip" class:green={rated === slots.length} class:amber={rated < slots.length} title="Oceny trafiają do Wygodnej Diety - tak jak gwiazdki na stronie „Twoje menu”.">
+          <Icon name="star" size={11} /> Oceny {rated}/{slots.length}
+        </span>
+      {/if}
+      {#if menu?.source === 'archive'}
+        <span class="chip blue" title="Panel nie zwraca już menu tego dnia (albo nie ma sieci) - to kopia zapisana przez aplikację.">
+          <Icon name="cloud" size={12} /> Kopia lokalna{menu.fetched_at ? ` · ${relTime(menu.fetched_at)}` : ''}
+        </span>
+      {:else if deliveredOnly}
+        <span class="chip blue" title="Aplikacja nie zdążyła zapisać pełnego menu tego dnia - widać tylko dania z dostawy ze strony „Twoje menu”.">
+          <Icon name="info" size={12} /> Tylko dania z dostawy
+        </span>
+      {/if}
       {#if kcalSum > 0}
         <span class="chip"><Icon name="flame" size={12} /> {Math.round(kcalSum / 10) * 10} kcal</span>
       {/if}
@@ -147,9 +191,11 @@
           <Icon name="bell" size={14} /> {day.local.accept_default ? 'Przypominaj znowu' : 'Zostaw domyślne'}
         </button>
       {/if}
-      <button class="btn sm" onclick={onmove} disabled={!!locked || day.state === 'locked'} title="Przenieś dostawę z tego dnia na inny">
-        <Icon name="move" size={14} /> Przenieś dzień
-      </button>
+      {#if !past}
+        <button class="btn sm" onclick={onmove} disabled={!!locked || day.state === 'locked'} title="Przenieś dostawę z tego dnia na inny">
+          <Icon name="move" size={14} /> Przenieś dzień
+        </button>
+      {/if}
       <button class="btn sm ghost" onclick={() => load(true)} disabled={loading} title="Pobierz menu ponownie">
         {#if loading}<span class="spinner"></span>{:else}<Icon name="refresh" size={14} />{/if}
       </button>
@@ -157,27 +203,57 @@
   </div>
 
   {#if menu}
-    <nav class="tabs" bind:this={tabsEl}>
-      {#each menu.meals as m, i (m.id)}
-        {@const sel = m.variants.find((v) => v.active)}
-        <button class="tab" class:active={tab === i} class:chosen={!!sel} onclick={() => goTab(i)}>
-          <span class="dot">{#if sel}<Icon name="check" size={11} stroke={3.4} />{/if}</span>
-          {MEAL_SHORT[m.name] ?? m.name}
-        </button>
-      {/each}
-    </nav>
+    {#if !deliveredOnly}
+      <nav class="tabs" bind:this={tabsEl}>
+        {#if delivered.length > 0}
+          <button class="tab mine" class:active={tab === -1} onclick={() => goTab(-1)}>
+            <Icon name="truck" size={14} /> Twoje menu
+          </button>
+        {/if}
+        {#each menu.meals as m, i (m.id)}
+          {@const sel = m.variants.find((v) => v.active)}
+          <button class="tab" class:active={tab === i} class:chosen={!!sel} onclick={() => goTab(i)}>
+            <span class="dot">{#if sel}<Icon name="check" size={11} stroke={3.4} />{/if}</span>
+            {MEAL_SHORT[m.name] ?? m.name}
+          </button>
+        {/each}
+      </nav>
+    {/if}
 
-    {#if meal}
+    {#if tab === -1 || deliveredOnly}
+      <div class="grid">
+        {#each delivered as d (d.meal.id)}
+          <VariantCard
+            v={d.v} editable={false} busy={false} label={MEAL_SHORT[d.meal.name] ?? d.meal.name} delivered
+            onpick={() => {}} onzoom={(u) => (zoom = u)}
+            onrate={d.v.my_rating ? (r, c) => rate(d.v.my_rating!.menu_name_id, r, c) : null}
+          />
+        {/each}
+      </div>
+      <p class="hint">
+        {#if slots.length > 0}
+          Kliknij gwiazdki, żeby ocenić danie - ocena zapisuje się od razu i trafia do Wygodnej Diety, jak na stronie „Twoje menu”.
+        {:else if past}
+          To było w dostawie. Panel przyjmuje oceny tylko przez kilka dni po dostawie.
+        {:else}
+          To będzie w dostawie - zmiany na ten dzień nie są już możliwe.
+        {/if}
+      </p>
+    {:else if meal}
       <div class="grid">
         {#each meal.variants as v (v.id)}
-          <VariantCard {v} {editable} busy={busy === v.id} onpick={() => pick(meal.id, v.id)} onzoom={(u) => (zoom = u)} />
+          <VariantCard
+            {v} {editable} busy={busy === v.id} delivered={!day.editable}
+            onpick={() => pick(meal.id, v.id)} onzoom={(u) => (zoom = u)}
+            onrate={v.my_rating ? (r, c) => rate(v.my_rating!.menu_name_id, r, c) : null}
+          />
         {/each}
       </div>
       <p class="hint">
         {#if editable}
           Kliknij danie, aby je wybrać - zapisuje się od razu, jak w panelu. Zdjęcia poglądowe.
         {:else}
-          Podgląd - zmiany na ten dzień nie są już możliwe.
+          Podgląd wszystkich dań, które były do wyboru - zmiany na ten dzień nie są już możliwe.
         {/if}
       </p>
     {/if}
@@ -193,7 +269,7 @@
         <span>Wygodna Dieta udostępnia menu ok. {options ? Math.round((ymd(options.maximum_date).getTime() - ymd(options.minimum_date).getTime()) / 86400000) + 1 : 9} dni naprzód. Dam znać powiadomieniem, gdy się pojawi.</span>
       {:else}
         <b>Brak menu do wyświetlenia</b>
-        <span>Panel nie zwraca już menu dla tego dnia.</span>
+        <span>Panel nie zwraca już menu dla tego dnia, a aplikacja nie zdążyła go zapisać. Kolejne dni zapisują się automatycznie.</span>
       {/if}
     </div>
   {/if}
@@ -234,6 +310,8 @@
   .tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
   .dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px dashed var(--faint); display: grid; place-items: center; }
   .tab.chosen .dot { border: none; background: var(--primary); color: #fff; }
+  .tab.mine { padding-left: 12px; }
+  .tab.mine.active { color: var(--primary-strong); }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 16px; }
   .hint { margin: 0; color: var(--faint); font-size: 12px; }

@@ -26,22 +26,16 @@ pub async fn refresh(app: AppHandle) -> Result<Overview, String> {
 }
 
 /// Menu dnia. `fresh=false` zwraca wersję z ostatniego odświeżenia, jeśli jest.
+/// Dla dni po terminie i minionych - kopia z lokalnego archiwum.
 #[tauri::command]
 pub async fn get_day_menu(app: AppHandle, state: S<'_>, day: String, pid: String, fresh: bool) -> Result<Option<DayMenu>, String> {
     let d = date(&day)?;
-    state.with_local(|l| l.day_mut(&day, &pid).opened_at = Some(Utc::now().to_rfc3339()));
+    let key = state.local_key_for(d, &pid);
+    state.with_local(|l| l.day_mut(&key).opened_at = Some(Utc::now().to_rfc3339()));
+    // samo otwarcie nie rusza flagi serwera - nic po stronie panelu się nie zmienia
+    let m = state.day_menu(d, &pid, fresh).await;
     reminders::publish(&app, &state.overview());
-    if !fresh {
-        if let Some(m) = state.cached_menu(d, &pid) {
-            return Ok(Some(m));
-        }
-    }
-    let m = state.client.day_menu(d, &pid).await.map_err(|e| e.to_string())?;
-    if let Some(m) = &m {
-        // nie ruszamy flagi serwera - samo otwarcie nic nie zmienia
-        state.snapshot.lock().unwrap().menus.insert((m.date, m.pid.clone()), m.clone());
-    }
-    Ok(m)
+    m
 }
 
 #[tauri::command]
@@ -55,18 +49,36 @@ pub async fn choose_meal(
 ) -> Result<DayMenu, String> {
     let d = date(&day)?;
     let menu = state.client.choose_meal(d, &pid, meal_id, &variant_id).await.map_err(|e| e.to_string())?;
-    state.with_local(|l| {
-        let e = l.day_mut(&day, &pid);
-        e.changed_at = Some(Utc::now().to_rfc3339());
-    });
-    state.put_menu(menu.clone());
+    let key = state.local_key_for(d, &pid);
+    state.with_local(|l| l.day_mut(&key).changed_at = Some(Utc::now().to_rfc3339()));
+    state.put_menu(menu, true);
     reminders::publish(&app, &state.overview());
-    Ok(menu)
+    state.composed_menu(d, &pid).ok_or_else(|| "menu jest niedostępne".to_string())
+}
+
+/// Ocena dania z dostawy (1-5 gwiazdek, opcjonalne uwagi) - jak na stronie „Twoje menu”.
+#[tauri::command]
+pub async fn rate_meal(
+    app: AppHandle,
+    state: S<'_>,
+    day: String,
+    pid: String,
+    menu_name_id: String,
+    rating: u8,
+    comment: String,
+) -> Result<DayMenu, String> {
+    let d = date(&day)?;
+    let res = state.rate(d, &pid, &menu_name_id, rating, &comment).await;
+    reminders::publish(&app, &state.overview());
+    res
 }
 
 #[tauri::command]
 pub fn set_accept_default(app: AppHandle, state: S, day: String, pid: String, value: bool) -> Overview {
-    state.with_local(|l| l.day_mut(&day, &pid).accept_default = value);
+    if let Ok(d) = date(&day) {
+        let key = state.local_key_for(d, &pid);
+        state.with_local(|l| l.day_mut(&key).accept_default = value);
+    }
     let ov = state.overview();
     reminders::publish(&app, &ov);
     ov
@@ -152,4 +164,65 @@ pub fn clear_credentials(app: AppHandle, state: S) -> Overview {
 #[tauri::command]
 pub fn take_pending_navigation(state: S) -> Option<(String, String)> {
     state.pending_nav.lock().unwrap().take()
+}
+
+/// Pokazuje przykładowe powiadomienie - do sprawdzenia, czy Windows je wyświetla.
+#[tauri::command]
+pub fn test_notification(app: AppHandle, state: S) {
+    let ov = state.overview();
+    let target = ov.days.iter().find(|d| d.needs_action()).or(ov.days.first()).map(|d| (d.date.to_string(), d.pid.clone()));
+    crate::notify::show(
+        &app,
+        "Powiadomienia działają",
+        "Tak będzie wyglądać przypomnienie o wyborze menu.",
+        Some(format!("Dni bez wyboru: {}", ov.pending_count)),
+        target,
+    );
+}
+
+/// Ile miejsca zajmują zapisane lokalnie menu i zdjęcia.
+#[tauri::command]
+pub fn storage_info(state: S) -> crate::archive::Usage {
+    state.storage()
+}
+
+// ---------- aktualizacje ----------
+
+#[tauri::command]
+pub fn update_status(state: S) -> crate::update::UpdateInfo {
+    state.update.lock().unwrap().clone()
+}
+
+#[tauri::command]
+pub async fn check_update(app: AppHandle, state: S<'_>) -> Result<crate::update::UpdateInfo, String> {
+    use tauri::Emitter;
+    let info = state.check_update().await;
+    let _ = app.emit("update", &info);
+    Ok(info)
+}
+
+/// Zapisuje (albo usuwa) token GitHuba i od razu sprawdza aktualizacje.
+#[tauri::command]
+pub async fn set_update_token(app: AppHandle, state: S<'_>, token: Option<String>) -> Result<crate::update::UpdateInfo, String> {
+    use tauri::Emitter;
+    let token = token.map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+    if let Some(t) = &token {
+        if t.len() > 300 || !t.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') {
+            return Err("To nie wygląda na token GitHuba.".into());
+        }
+    }
+    store::save_github_token(token.as_deref())?;
+    let info = state.check_update().await;
+    let _ = app.emit("update", &info);
+    Ok(info)
+}
+
+/// Pobiera instalator nowej wersji, sprawdza sumę kontrolną, uruchamia go i zamyka aplikację.
+#[tauri::command]
+pub async fn install_update(app: AppHandle, state: S<'_>) -> Result<(), String> {
+    let path = state.download_update().await?;
+    crate::update::launch_installer(&path)?;
+    log::info!("aktualizacja: uruchomiono instalator {}", path.display());
+    app.exit(0);
+    Ok(())
 }

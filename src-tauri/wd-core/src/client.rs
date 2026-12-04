@@ -76,6 +76,24 @@ pub struct WdClient {
     logged_in: AtomicBool,
 }
 
+/// Największy obrazek, jaki zapisujemy lokalnie.
+const MAX_IMAGE_BYTES: usize = 6 * 1024 * 1024;
+
+/// Rozpoznaje typ obrazka po nagłówku pliku (nie ufamy `Content-Type`).
+pub fn image_mime(bytes: &[u8]) -> Option<&'static str> {
+    if bytes.len() >= 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP" {
+        Some("image/webp")
+    } else if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        Some("image/png")
+    } else if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
+        Some("image/jpeg")
+    } else if bytes.starts_with(b"GIF8") {
+        Some("image/gif")
+    } else {
+        None
+    }
+}
+
 enum Resp {
     Ok(String),
     /// 3xx - z adresem przekierowania.
@@ -188,6 +206,38 @@ impl WdClient {
         Ok(Resp::Ok(resp.text().await?))
     }
 
+    /// Pobiera obrazek (zdjęcie dania, ikona atrybutu). Nie wymaga sesji.
+    async fn get_image(&self, path_and_query: &str) -> Result<Vec<u8>> {
+        let url = self.base.join(path_and_query).map_err(|e| Error::Precondition(e.to_string()))?;
+        guard::check(Method::Get, &url, "")?;
+        let resp = self.http.get(url.clone()).header("Referer", format!("{BASE}/pl/konto/zamowienia")).send().await?;
+        if !resp.status().is_success() {
+            return Err(Error::Rejected(format!("HTTP {} dla {}", resp.status(), url.path())));
+        }
+        let bytes = resp.bytes().await?;
+        if bytes.len() > MAX_IMAGE_BYTES || image_mime(&bytes).is_none() {
+            return Err(Error::Rejected(format!("{} nie jest obrazkiem", url.path())));
+        }
+        Ok(bytes.to_vec())
+    }
+
+    /// Zdjęcie dania (`/menu_photo/{id}`).
+    pub async fn photo(&self, variant_id: &str, version: Option<&str>) -> Result<Vec<u8>> {
+        let digits = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
+        if !digits(variant_id) {
+            return Err(Error::Precondition("niepoprawny identyfikator zdjęcia".into()));
+        }
+        match version.filter(|v| digits(v)) {
+            Some(v) => self.get_image(&format!("/menu_photo/{variant_id}?v={v}")).await,
+            None => self.get_image(&format!("/menu_photo/{variant_id}")).await,
+        }
+    }
+
+    /// Ikona atrybutu dania (`/files/attributes/{id}.png`).
+    pub async fn attribute_icon(&self, id: u32) -> Result<Vec<u8>> {
+        self.get_image(&format!("/files/attributes/{id}.png")).await
+    }
+
     fn is_login_redirect(loc: &str) -> bool {
         loc.contains("autologin") || loc == "/" || loc.ends_with("wygodnadieta.pl/")
     }
@@ -287,7 +337,58 @@ impl WdClient {
         Ok(parse::day_menu(&body, date, pid)?)
     }
 
+    /// Strona „Twoje menu”: dania z dostawy (dziś, kilka dni wstecz i ok. 10 dni naprzód)
+    /// oraz oceny. Loguje ponownie, gdy sesja wygasła.
+    pub async fn my_menu(&self, designation_id: &str) -> Result<Vec<MyMenuDay>> {
+        if designation_id.is_empty() || !designation_id.chars().all(|c| c.is_ascii_digit()) {
+            return Err(Error::Precondition("niepoprawny identyfikator konta".into()));
+        }
+        let path = format!("/pl/konto/menu/{designation_id}");
+        for attempt in 0..2 {
+            match self.send(Method::Get, &path, &[], false).await? {
+                Resp::Ok(html) => return Ok(parse::my_menu(&html)?),
+                Resp::Redirect(loc) if attempt == 0 && Self::is_login_redirect(&loc) => {
+                    self.logged_in.store(false, Ordering::Relaxed);
+                    self.login().await?;
+                }
+                Resp::Redirect(loc) => return Err(Error::Rejected(format!("nieoczekiwane przekierowanie: {loc}"))),
+            }
+        }
+        Err(Error::Rejected("strona „Twoje menu” jest niedostępna".into()))
+    }
+
     // ---------- zapis ----------
+
+    /// Zapisuje ocenę dania (1-5 gwiazdek) z opcjonalnymi uwagami - tak jak kliknięcie
+    /// gwiazdki na stronie „Twoje menu”. Wywołujący powinien potem pobrać stronę
+    /// ponownie i sprawdzić, że ocena się utrwaliła.
+    pub async fn rate(&self, slot: &RatingSlot, rating: u8, comment: &str) -> Result<()> {
+        self.ensure_writes_allowed()?;
+        if !(1..=5).contains(&rating) {
+            return Err(Error::Precondition("ocena musi być od 1 do 5".into()));
+        }
+        if comment.chars().count() > 200 {
+            return Err(Error::Precondition("uwagi mogą mieć najwyżej 200 znaków".into()));
+        }
+        let r = rating.to_string();
+        let (body, ok) = self
+            .post_json_with_relogin(
+                "/konto/change_rating",
+                &[
+                    ("rating", r.as_str()),
+                    ("menu_name_id", slot.menu_name_id.as_str()),
+                    ("product_id", slot.product_id.as_str()),
+                    ("designation_id", slot.designation_id.as_str()),
+                    ("description", comment),
+                    ("modified", slot.modified.as_str()),
+                ],
+            )
+            .await?;
+        if !ok || !parse::rating_ok(&body)? {
+            return Err(Error::Rejected("serwer nie przyjął oceny".into()));
+        }
+        Ok(())
+    }
 
     /// Wybiera wariant `variant_id` w posiłku `meal_id` (0 = „wg preferencji”).
     /// Po zapisie ponownie pobiera menu i sprawdza, że wybór się utrwalił.

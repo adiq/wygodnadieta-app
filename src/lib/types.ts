@@ -5,7 +5,8 @@ export type DayState =
   | 'accepted_default'
   | 'locked'
   | 'not_yet_available'
-  | 'no_choice';
+  | 'no_choice'
+  | 'delivered';
 
 export interface DayLocal {
   opened_at: string | null;
@@ -30,6 +31,11 @@ export interface DayStatus {
   editable: boolean;
   state: DayState;
   local: DayLocal;
+  /** Aplikacja ma menu tego dnia (z panelu albo zapisane lokalnie). */
+  has_menu: boolean;
+  /** Dania z dostawy, które można teraz ocenić / które mają już ocenę. */
+  rate_total: number;
+  rate_done: number;
 }
 
 export interface FlexOptions {
@@ -56,12 +62,17 @@ export interface Overview {
   has_credentials: boolean;
   login: string | null;
   error: string | null;
+  /** Brak sieci przy ostatnim odświeżeniu - widać dane zapisane lokalnie. */
+  offline: boolean;
   writes_locked: string | null;
   options: FlexOptions | null;
   orders: Order[];
   days: DayStatus[];
+  /** Minione dni z lokalnego archiwum, od najnowszego. */
+  past: DayStatus[];
   pending_count: number;
   next_deadline: string | null;
+  rate_pending: number;
   refreshing: boolean;
 }
 
@@ -90,6 +101,20 @@ export interface Variant {
   photo_version: string | null;
   rating: number | null;
   full_name: string | null;
+  /** Ocena użytkownika - tylko dania, które były w dostawie. */
+  my_rating?: RatingSlot | null;
+}
+
+export interface RatingSlot {
+  menu_name_id: string;
+  product_id: string;
+  designation_id: string;
+  modified: string;
+  /** 0 = brak oceny */
+  rating: number;
+  comment: string;
+  /** Panel nadal przyjmuje ocenę tego dania. */
+  editable: boolean;
 }
 
 export interface Meal {
@@ -98,10 +123,15 @@ export interface Meal {
   variants: Variant[];
 }
 
+export type MenuSource = 'live' | 'archive' | 'delivered';
+
 export interface DayMenu {
   date: string;
   pid: string;
   meals: Meal[];
+  /** live = z panelu, archive = kopia lokalna, delivered = tylko dania z dostawy */
+  source?: MenuSource;
+  fetched_at?: string | null;
 }
 
 export interface MoveSimulation {
@@ -126,4 +156,26 @@ export interface Settings {
   quiet_to: number;
   autostart: boolean;
   flag_counts_as_done: boolean;
+  /** Ile dni wstecz trzymać zapisane menu i zdjęcia (0 = bez limitu). */
+  history_days: number;
+  auto_update_check: boolean;
+}
+
+export interface StorageInfo {
+  days: number;
+  photos: number;
+  bytes: number;
+}
+
+export interface UpdateInfo {
+  current: string;
+  latest: string | null;
+  available: boolean;
+  notes: string | null;
+  published_at: string | null;
+  checked_at: string | null;
+  error: string | null;
+  needs_token: boolean;
+  has_token: boolean;
+  can_install: boolean;
 }

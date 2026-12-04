@@ -8,10 +8,46 @@ pub fn show(app: &AppHandle, title: &str, body: &str, footer: Option<String>, ta
     imp::show(app, title, body, footer, target);
 }
 
+/// Jednorazowe przygotowanie systemu do pokazywania powiadomień aplikacji.
+pub fn init(app: &AppHandle) {
+    imp::init(app);
+}
+
 #[cfg(windows)]
 mod imp {
-    use tauri::AppHandle;
+    use tauri::{AppHandle, Manager};
     use tauri_winrt_notification::{Duration, Scenario, Sound, Toast};
+
+    /// Windows pokazuje toasty tylko aplikacjom o znanym identyfikatorze (AUMID).
+    /// Instalator ustawia go na skrócie w menu Start, ale wersja bez instalacji skrótu
+    /// nie ma - dlatego rejestrujemy identyfikator także w rejestrze użytkownika
+    /// (`HKCU\Software\Classes\AppUserModelId\<id>`), z nazwą i ikoną do dymka.
+    pub fn init(app: &AppHandle) {
+        if tauri::is_dev() {
+            return;
+        }
+        let id = app.config().identifier.clone();
+        let name = app.config().product_name.clone().unwrap_or_else(|| "Wygodna Dieta Przypominajka".into());
+        let icon = app.path().app_config_dir().ok().map(|d| d.join("toast-icon.png"));
+        if let Some(icon) = &icon {
+            if !icon.exists() {
+                if let Some(dir) = icon.parent() {
+                    let _ = std::fs::create_dir_all(dir);
+                }
+                let _ = std::fs::write(icon, include_bytes!("../icons/128x128.png"));
+            }
+        }
+        let hkcu = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER);
+        match hkcu.create_subkey(format!(r"Software\Classes\AppUserModelId\{id}")) {
+            Ok((key, _)) => {
+                let _ = key.set_value("DisplayName", &name);
+                if let Some(icon) = icon.filter(|i| i.exists()) {
+                    let _ = key.set_value("IconUri", &icon.to_string_lossy().to_string());
+                }
+            }
+            Err(e) => log::warn!("nie udało się zarejestrować identyfikatora powiadomień: {e}"),
+        }
+    }
 
     pub fn show(app: &AppHandle, title: &str, body: &str, footer: Option<String>, target: Option<(String, String)>) {
         // W wersji zainstalowanej AUMID = identyfikator aplikacji (skrót w menu Start tworzy instalator).
@@ -47,6 +83,8 @@ mod imp {
 mod imp {
     use tauri::AppHandle;
     use tauri_plugin_notification::NotificationExt;
+
+    pub fn init(_app: &AppHandle) {}
 
     pub fn show(app: &AppHandle, title: &str, body: &str, footer: Option<String>, _target: Option<(String, String)>) {
         let text = match footer {

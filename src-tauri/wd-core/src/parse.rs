@@ -109,6 +109,115 @@ pub fn orders_page(html: &str) -> Result<OrdersPage, ParseError> {
     Ok(OrdersPage { designation_id, minimum_date, orders, days: days.into_values().collect(), periods })
 }
 
+// ---------- „Twoje menu” ----------
+
+fn squash(s: &str) -> String {
+    s.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn el_text(el: ElementRef) -> String {
+    squash(&el.text().collect::<String>())
+}
+
+static NUMBER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(\d+(?:[.,]\d+)?)").unwrap());
+
+fn first_number(s: &str) -> Option<f64> {
+    NUMBER.captures(s).and_then(|c| c[1].replace(',', ".").parse().ok())
+}
+
+/// Odcina etykietę w rodzaju „alergeny:” / „skład:” z początku tekstu.
+fn strip_label(s: &str) -> String {
+    match s.split_once(':') {
+        Some((label, rest)) if label.chars().count() <= 12 => rest.trim().to_string(),
+        _ => s.trim().to_string(),
+    }
+}
+
+/// Parsuje `GET /pl/konto/menu/{designation_id}` - menu z dostawy i oceny dań.
+pub fn my_menu(html: &str) -> Result<Vec<MyMenuDay>, ParseError> {
+    let doc = Html::parse_document(html);
+    if doc.select(&sel("#account-menu")).next().is_none() {
+        return Err(ParseError::Format("strona nie wygląda na „Twoje menu”".into()));
+    }
+    let (s_diet, s_meal, s_type, s_kcal, s_desc) =
+        (sel(".day-head .diet"), sel(".day-body .meal"), sel(".type"), sel(".kcal"), sel("div.description"));
+    let (s_nutrient, s_div, s_allergens, s_comp) =
+        (sel(".nutrient"), sel("div"), sel(".details .allergens"), sel(".composition"));
+    let (s_rating, s_comment) = (sel("div.rating[data-menu_name_id]"), sel("textarea.rating-description-input"));
+
+    let mut days = Vec::new();
+    for slide in doc.select(&sel("#account-menu div.slide[data-date]")) {
+        let Some(d) = slide.value().attr("data-date").and_then(date) else { continue };
+        let diet = slide.select(&s_diet).next().map(el_text).unwrap_or_default();
+        let mut meals = Vec::new();
+        for m in slide.select(&s_meal) {
+            let raw_name = m.select(&s_desc).next().map(el_text).unwrap_or_default();
+            let reheat = raw_name.ends_with('*');
+            let name = raw_name.trim_end_matches('*').trim().to_string();
+            let mut meal = MyMeal {
+                kind: m.select(&s_type).next().map(el_text).unwrap_or_default(),
+                name,
+                kcal: m.select(&s_kcal).next().and_then(|e| first_number(&el_text(e))),
+                proteins: None,
+                fat: None,
+                fat_saturated: None,
+                carbo: None,
+                sugar: None,
+                salt: None,
+                allergens: m
+                    .select(&s_allergens)
+                    .next()
+                    .map(|e| strip_label(&el_text(e)).split(", ").map(|a| a.trim().to_string()).filter(|a| !a.is_empty()).collect())
+                    .unwrap_or_default(),
+                composition: m.select(&s_comp).next().map(|e| strip_label(&el_text(e))).filter(|c| !c.is_empty()),
+                reheat,
+                rating: None,
+            };
+            for n in m.select(&s_nutrient) {
+                let cells: Vec<String> = n.select(&s_div).map(el_text).collect();
+                let [label, value] = cells.as_slice() else { continue };
+                let v = first_number(value);
+                match label.to_lowercase().as_str() {
+                    "tłuszcz" => meal.fat = v,
+                    "w tym nkt" => meal.fat_saturated = v,
+                    "węglowodany" => meal.carbo = v,
+                    "w tym cukry" => meal.sugar = v,
+                    "białko" => meal.proteins = v,
+                    "sól" => meal.salt = v,
+                    _ => {}
+                }
+            }
+            if let Some(r) = m.select(&s_rating).next() {
+                let a = |k: &str| r.value().attr(k).unwrap_or_default().trim().to_string();
+                let digits = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
+                let (menu_name_id, product_id, designation_id) = (a("data-menu_name_id"), a("data-product_id"), a("data-designation_id"));
+                if digits(&menu_name_id) && digits(&product_id) && digits(&designation_id) {
+                    meal.rating = Some(RatingSlot {
+                        menu_name_id,
+                        product_id,
+                        designation_id,
+                        modified: a("data-modified"),
+                        rating: a("data-rating").parse::<u8>().unwrap_or(0).min(5),
+                        comment: m.select(&s_comment).next().map(|t| t.text().collect::<String>().trim().to_string()).unwrap_or_default(),
+                        editable: true,
+                    });
+                }
+            }
+            if !meal.kind.is_empty() || !meal.name.is_empty() {
+                meals.push(meal);
+            }
+        }
+        days.push(MyMenuDay { date: d, diet, meals });
+    }
+    Ok(days)
+}
+
+/// Odpowiedź `change_rating`.
+pub fn rating_ok(body: &str) -> Result<bool, ParseError> {
+    let v: Value = serde_json::from_str(body)?;
+    Ok(success(&v))
+}
+
 // ---------- JSON ----------
 
 /// Serwer zwraca liczby raz jako string, raz jako number.
@@ -228,6 +337,7 @@ pub fn day_menu(body: &str, date: NaiveDate, pid: &str) -> Result<Option<DayMenu
                 photo_version: text(&x["photo_version"]),
                 rating: num(&x["meal"]["average_rating"]),
                 full_name: text(&x["meal"]["name"]),
+                my_rating: None,
             });
         }
         meals.push(Meal {
@@ -236,7 +346,7 @@ pub fn day_menu(body: &str, date: NaiveDate, pid: &str) -> Result<Option<DayMenu
             variants,
         });
     }
-    Ok(Some(DayMenu { date, pid: pid.to_string(), meals }))
+    Ok(Some(DayMenu { date, pid: pid.to_string(), meals, source: MenuSource::Live, fetched_at: None }))
 }
 
 /// Odpowiedź `change_meal`.

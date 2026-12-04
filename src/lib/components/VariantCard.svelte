@@ -2,15 +2,23 @@
   import type { Variant } from '$lib/types';
   import { attrIcon, photoUrl } from '$lib/format';
   import Icon from './Icon.svelte';
+  import RatingStars from './RatingStars.svelte';
 
-  let { v, editable, busy, onpick, onzoom }: {
+  let { v, editable, busy, onpick, onzoom, label = null, delivered = false, onrate = null }: {
     v: Variant; editable: boolean; busy: boolean; onpick: () => void; onzoom: (url: string) => void;
+    /** Nazwa posiłku nad kartą (widok „Twoje menu”, gdzie każda karta to inny posiłek). */
+    label?: string | null;
+    /** Dzień po terminie: zaznaczone danie to to, które jest w dostawie. */
+    delivered?: boolean;
+    onrate?: ((rating: number, comment: string) => Promise<void>) | null;
   } = $props();
 
   let open = $state(false);
   let imgFailed = $state(false);
 
   const name = $derived(v.full_name ?? v.name);
+  const photo = $derived(photoUrl(v));
+  const canPick = $derived(editable && !busy && !v.active);
   const macro = $derived.by(() => {
     const p = (v.proteins ?? 0) * 4, f = (v.fat ?? 0) * 9, c = (v.carbo ?? 0) * 4;
     const t = p + f + c || 1;
@@ -23,26 +31,32 @@
   class="card"
   class:active={v.active}
   class:locked={!editable}
+  class:plain={!!label}
   role="button"
-  tabindex="0"
+  tabindex={editable ? 0 : -1}
   aria-pressed={v.active}
-  onclick={() => editable && !busy && !v.active && onpick()}
-  onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && editable && !busy && !v.active && onpick()}
+  onclick={() => canPick && onpick()}
+  onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && canPick && onpick()}
 >
   <div class="photo">
-    {#if !imgFailed}
-      <img src={photoUrl(v)} alt={name} loading="lazy" onerror={() => (imgFailed = true)} />
+    {#if photo && !imgFailed}
+      <img src={photo} alt={name} loading="lazy" onerror={() => (imgFailed = true)} />
     {:else}
       <div class="noimg"><Icon name="leaf" size={28} /></div>
     {/if}
-    {#if v.rating}
+    {#if label}<span class="meal">{label}</span>{/if}
+    {#if v.rating && !label}
       <span class="rating"><Icon name="star" size={11} /> {v.rating.toFixed(2).replace('.', ',')}</span>
     {/if}
-    <button class="zoom" title="Powiększ zdjęcie" onclick={(e) => { e.stopPropagation(); onzoom(photoUrl(v)); }}>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M11 8.5v5M8.5 11h5"/></svg>
-    </button>
-    {#if v.active}
-      <span class="picked"><Icon name="check" size={14} stroke={3} /> Wybrane</span>
+    {#if photo && !imgFailed}
+      <button class="zoom" title="Powiększ zdjęcie" onclick={(e) => { e.stopPropagation(); onzoom(photo); }}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M11 8.5v5M8.5 11h5"/></svg>
+      </button>
+    {/if}
+    {#if v.active && !label}
+      <span class="picked">
+        {#if delivered}<Icon name="truck" size={14} /> W dostawie{:else}<Icon name="check" size={14} stroke={3} /> Wybrane{/if}
+      </span>
     {/if}
     {#if busy}
       <div class="busy"><span class="spinner"></span></div>
@@ -71,6 +85,10 @@
         {/each}
         {#if v.reheat}<span class="attr">do podgrzania</span>{/if}
       </div>
+    {/if}
+
+    {#if v.my_rating && onrate}
+      <RatingStars slot={v.my_rating} {onrate} />
     {/if}
 
     <button class="more" onclick={(e) => { e.stopPropagation(); open = !open; }}>
@@ -108,11 +126,16 @@
   .card.locked { cursor: default; }
   .card.locked:hover { transform: none; }
   .card.active { cursor: default; }
+  .card.plain.active { border-color: var(--border); box-shadow: var(--shadow-sm); }
 
   .photo { position: relative; aspect-ratio: 4 / 3; background: var(--gray-soft); overflow: hidden; }
   .photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
   .card:hover .photo img { transform: scale(1.03); }
   .noimg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); }
+  .meal {
+    position: absolute; left: 10px; top: 10px; height: 24px; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .02em; background: rgba(20, 25, 22, .62); color: #fff; backdrop-filter: blur(6px);
+  }
   .rating {
     position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 4px;
     height: 24px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 700;

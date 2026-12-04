@@ -15,7 +15,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-      - name: Testy rdzenia (parsery, blokada endpointów, terminy)
+      - name: Testy rdzenia (parsery, blokada endpointów, terminy, progi przypomnień, składanie menu, wydania)
         working-directory: src-tauri/wd-core
         run: cargo test
       - uses: actions/setup-node@v4

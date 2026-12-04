@@ -4,7 +4,15 @@
   import Ring from './Ring.svelte';
   import Icon from './Icon.svelte';
 
-  let { days, selected, onselect }: { days: DayStatus[]; selected: string | null; onselect: (d: DayStatus) => void } = $props();
+  let { days, past = [], selected, onselect }: {
+    days: DayStatus[]; past?: DayStatus[]; selected: string | null; onselect: (d: DayStatus) => void;
+  } = $props();
+
+  /** Ile minionych dni pokazać bez rozwijania. */
+  const PAST_SHORT = 4;
+  let allPast = $state(false);
+  const shownPast = $derived(allPast ? past : past.slice(0, PAST_SHORT));
+  const toRate = (d: DayStatus) => d.rate_total - d.rate_done;
 
   const key = (d: DayStatus) => `${d.date}|${d.pid}`;
 
@@ -14,6 +22,7 @@
       case 'partial': return 'var(--amber)';
       case 'todo': return 'var(--red)';
       case 'accepted_default': return 'var(--blue)';
+      case 'delivered': return toRate(d) > 0 ? 'var(--amber)' : 'var(--muted)';
       default: return 'var(--faint)';
     }
   }
@@ -26,6 +35,7 @@
       case 'accepted_default': return 'Zostawiam domyślne';
       case 'locked': return d.chosen ? `Zamknięte · ${d.chosen}/${d.total}` : 'Zamknięte';
       case 'not_yet_available': return 'Menu wkrótce';
+      case 'delivered': return toRate(d) > 0 ? `Do oceny: ${toRate(d)}` : d.rate_total > 0 ? 'Ocenione' : 'Dostarczone';
       default: return 'Bez wyboru menu';
     }
   }
@@ -53,6 +63,8 @@
         <div class="meta">
           {#if d.editable && d.deadline && d.state !== 'done'}
             <span class:urgent><Icon name="clock" size={12} /> do {deadlineLabel(d.deadline)}</span>
+          {:else if d.state === 'locked' && toRate(d) > 0}
+            <span class="rate"><Icon name="star" size={11} /> oceń dania ({toRate(d)})</span>
           {:else if d.state === 'locked'}
             <span><Icon name="lock" size={12} /> dostawa {d.delivery_hour}</span>
           {:else}
@@ -75,6 +87,32 @@
       </div>
     </button>
   {/each}
+
+  {#if past.length}
+    <div class="month hist">Historia</div>
+    {#each shownPast as d (key(d))}
+      <button class="row" class:active={selected === key(d)} class:dim={toRate(d) === 0} onclick={() => onselect(d)}>
+        <div class="date">
+          <span class="wd">{weekdayShort(d.date)}</span>
+          <span class="num">{dayNum(d.date)}</span>
+        </div>
+        <div class="mid">
+          <div class="status" style="color:{color(d)}">{label(d)}</div>
+          <div class="meta"><span>{monthShort(d.date)}{kcal(d.diet) ? ` · ${kcal(d.diet)} kcal` : ''}</span></div>
+        </div>
+        <div class="ind">
+          <span class="soon" class:amber={toRate(d) > 0} class:rated={d.rate_total > 0 && toRate(d) === 0}>
+            <Icon name={d.rate_total > 0 ? 'star' : 'truck'} size={15} />
+          </span>
+        </div>
+      </button>
+    {/each}
+    {#if past.length > PAST_SHORT}
+      <button class="more" onclick={() => (allPast = !allPast)}>
+        {allPast ? 'Zwiń historię' : `Pokaż starsze (${past.length - PAST_SHORT})`}
+      </button>
+    {/if}
+  {/if}
 </div>
 
 <style>
@@ -97,6 +135,12 @@
   .meta { margin-top: 2px; font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; }
   .meta span { display: inline-flex; align-items: center; gap: 4px; }
   .meta .urgent { color: var(--red); font-weight: 650; }
+  .meta .rate { color: var(--amber); font-weight: 650; }
+  .month.hist { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .soon.amber { color: var(--amber); }
+  .soon.rated { color: var(--primary); }
+  .more { margin: 4px 8px 0; height: 30px; border: none; border-radius: 9px; background: transparent; color: var(--primary-strong); font-size: 12px; font-weight: 650; }
+  .more:hover { background: var(--surface-2); }
   .ind { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: none; }
   .soon { width: 32px; height: 32px; display: grid; place-items: center; color: var(--faint); }
   .flags { display: flex; gap: 3px; }

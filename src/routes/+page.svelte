@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { api, isTauri, on, openPanel } from '$lib/api';
-  import type { DayMenu, DayStatus, Overview } from '$lib/types';
+  import type { DayMenu, DayStatus, Overview, UpdateInfo } from '$lib/types';
   import { deadlineLabel, plural, relTime, shortDate, timeLeft } from '$lib/format';
   import DayList from '$lib/components/DayList.svelte';
   import DayView from '$lib/components/DayView.svelte';
@@ -17,15 +17,18 @@
   let refreshing = $state(false);
   let now = $state(Date.now());
   let toasts = $state<{ id: number; msg: string; kind: 'ok' | 'err' }[]>([]);
+  let update = $state<UpdateInfo | null>(null);
+  let installing = $state(false);
 
   const key = (d: DayStatus) => `${d.date}|${d.pid}`;
-  const day = $derived(ov?.days.find((d) => key(d) === selected) ?? null);
+  const day = $derived(ov?.days.find((d) => key(d) === selected) ?? ov?.past.find((d) => key(d) === selected) ?? null);
+  const firstToRate = $derived([...(ov?.days ?? []), ...(ov?.past ?? [])].find((d) => d.rate_total > d.rate_done) ?? null);
   const needsAction = $derived(ov?.days.filter((d) => (d.state === 'todo' || d.state === 'partial') && d.editable) ?? []);
   const lastOpenDay = $derived(ov?.days.filter((d) => d.in_window).at(-1) ?? null);
 
   function setOverview(o: Overview) {
     ov = o;
-    if (!selected || !o.days.some((d) => key(d) === selected)) {
+    if (!selected || ![...o.days, ...o.past].some((d) => key(d) === selected)) {
       const first = o.days.find((d) => (d.state === 'todo' || d.state === 'partial') && d.editable) ?? o.days.find((d) => d.in_window) ?? o.days[0];
       selected = first ? key(first) : null;
     }
@@ -49,6 +52,17 @@
     }
   }
 
+  async function installUpdate() {
+    installing = true;
+    try {
+      toast(`Pobieram wersję ${update?.latest}…`);
+      await api.installUpdate();
+    } catch (e) {
+      toast(String(e), 'err');
+      installing = false;
+    }
+  }
+
   function navigate(date: string, pid: string) {
     selected = `${date}|${pid}`;
   }
@@ -64,6 +78,8 @@
       unsub.push(await on<Overview>('overview', (x) => setOverview(x)));
       unsub.push(await on<{ date: string; pid: string }>('navigate', (x) => navigate(x.date, x.pid)));
       unsub.push(await on('open-settings', () => (settingsOpen = true)));
+      unsub.push(await on<UpdateInfo>('update', (x) => (update = x)));
+      update = await api.updateStatus();
     })();
     const t = setInterval(() => (now = Date.now()), 30000);
     return () => { clearInterval(t); unsub.forEach((u) => u()); };
@@ -123,13 +139,35 @@
         </div>
       {/if}
 
+      {#if ov.rate_pending > 0 && firstToRate}
+        <button class="ratebar" onclick={() => (selected = key(firstToRate))}>
+          <Icon name="star" size={15} />
+          <span><b>{ov.rate_pending} {plural(ov.rate_pending, 'danie czeka', 'dania czekają', 'dań czeka')} na ocenę</b></span>
+          <Icon name="chevron" size={14} />
+        </button>
+      {/if}
+
       <div class="listwrap">
-        {#if ov.days.length}
-          <DayList days={ov.days} {selected} onselect={(d) => (selected = key(d))} />
+        {#if ov.days.length || ov.past.length}
+          <DayList days={ov.days} past={ov.past} {selected} onselect={(d) => (selected = key(d))} />
         {:else}
           <div class="nolist">{ov.updated_at ? 'Brak nadchodzących dostaw.' : 'Brak danych - kliknij „Sprawdź teraz”.'}</div>
         {/if}
       </div>
+
+      {#if update?.available}
+        <div class="updatebar">
+          <Icon name="sparkle" size={15} />
+          <span><b>Nowa wersja {update.latest}</b></span>
+          {#if update.can_install}
+            <button class="btn sm primary" onclick={installUpdate} disabled={installing}>
+              {#if installing}<span class="spinner"></span>{/if} Zainstaluj
+            </button>
+          {:else}
+            <button class="btn sm" onclick={() => (settingsOpen = true)}>Szczegóły</button>
+          {/if}
+        </div>
+      {/if}
 
       <div class="foot">
         <button class="btn ghost sm" onclick={() => (settingsOpen = true)}><Icon name="settings" size={15} /> Ustawienia</button>
@@ -141,6 +179,10 @@
     <main class="main">
       {#if ov.writes_locked}
         <div class="banner red"><Icon name="lock" size={16} /> Zapisy zablokowane po nieudanej weryfikacji: {ov.writes_locked}. Sprawdź zamówienie w panelu WWW i uruchom aplikację ponownie.</div>
+      {:else if ov.offline}
+        <div class="banner blue"><Icon name="cloud" size={16} /> Brak połączenia - pokazuję dane zapisane lokalnie ({relTime(ov.updated_at)}). Podgląd menu działa, zapisy wymagają sieci.
+          <button class="btn sm" onclick={refresh} disabled={refreshing}>Spróbuj ponownie</button>
+        </div>
       {:else if ov.error}
         <div class="banner amber"><Icon name="alert" size={16} /> {ov.error}
           {#if !ov.has_credentials}<button class="btn sm" onclick={() => (settingsOpen = true)}>Ustaw login</button>{:else}<button class="btn sm" onclick={refresh}>Spróbuj ponownie</button>{/if}
@@ -156,7 +198,7 @@
 {/if}
 
 {#if settingsOpen && ov}
-  <SettingsPanel overview={ov} onclose={() => (settingsOpen = false)} onoverview={setOverview} ontoast={toast} />
+  <SettingsPanel overview={ov} {update} onupdate={(u) => (update = u)} oninstall={installUpdate} {installing} onclose={() => (settingsOpen = false)} onoverview={setOverview} ontoast={toast} />
 {/if}
 
 {#if moveOpen && day && ov}
@@ -200,6 +242,10 @@
   .summary b { color: var(--text); font-size: 13.5px; }
   .summary span { font-size: 12px; color: var(--muted); }
 
+  .ratebar, .updatebar { margin: 0 14px 10px; display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 12px; border: none; text-align: left; font-size: 12.5px; }
+  .ratebar { background: var(--amber-soft); color: var(--amber); }
+  .ratebar span, .updatebar span { flex: 1; color: var(--text); }
+  .updatebar { margin: 10px 14px 0; background: var(--blue-soft); color: var(--blue); }
   .listwrap { flex: 1; overflow-y: auto; min-height: 0; }
   .nolist { padding: 30px 20px; color: var(--muted); text-align: center; }
   .foot { display: flex; align-items: center; gap: 2px; padding: 10px 10px; border-top: 1px solid var(--border); }
@@ -210,6 +256,8 @@
   .banner.amber { background: var(--amber-soft); color: var(--text); }
   .banner.amber :global(svg) { color: var(--amber); flex: none; }
   .banner.red { background: var(--red-soft); color: var(--red); }
+  .banner.blue { background: var(--blue-soft); color: var(--text); }
+  .banner.blue :global(svg) { color: var(--blue); flex: none; }
   .banner .btn { margin-left: auto; }
   .placeholder { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--faint); }
 

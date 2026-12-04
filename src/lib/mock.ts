@@ -4,13 +4,16 @@
 import menuSelected from './mock/menu-selected.json';
 import menuEmpty from './mock/menu-empty.json';
 import orders from './mock/orders.json';
-import type { DayMenu, DayStatus, Overview, Settings } from './types';
+import type { DayMenu, DayStatus, Overview, RatingSlot, Settings, UpdateInfo } from './types';
 import { toYmd, ymd } from './format';
 
 const params = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 /** ?now=2026-12-02T10:00 - pozwala „przestawić zegar” podglądu */
 const NOW = params.get('now') ? new Date(params.get('now')!) : new Date('2026-12-02T10:40:00');
 const noCreds = params.has('nocreds');
+/** ?offline - baner „brak połączenia”; ?update - dostępna nowa wersja */
+const offline = params.has('offline');
+const today = toYmd(NOW);
 
 const opts = { back: 2, hour: 16, minute: 0, minimum_date: '2026-12-04', maximum_date: '2026-12-12' };
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -26,30 +29,71 @@ function deadline(day: string): string {
   return d.toISOString();
 }
 
+/** Dni, które panel pozwala jeszcze ocenić: dziś i trzy dni wstecz. */
+function rateable(day: string): boolean {
+  const diff = Math.round((ymd(today).getTime() - ymd(day).getTime()) / 86400000);
+  return diff >= 0 && diff <= 3;
+}
+
 const menus = new Map<string, DayMenu>();
 function menuFor(day: string, pid: string): DayMenu | null {
-  if (day < opts.minimum_date || day > opts.maximum_date) return null;
+  const editableDay = new Date(deadline(day)).getTime() > NOW.getTime();
+  if (day > opts.maximum_date || (editableDay && day < opts.minimum_date)) return null;
   const key = `${day}|${pid}`;
   if (!menus.has(key)) {
     const base = clone((day === '2026-12-04' ? menuSelected : menuEmpty) as DayMenu);
     base.date = day;
+    base.source = 'live';
     if (day === '2026-12-05') {
       base.meals[0].variants[2].active = true;
       base.meals[2].variants[1].active = true;
+    }
+    if (!editableDay) {
+      // Po terminie: kopia z archiwum, zaznaczone to, co jest w dostawie; dni dostarczone mają oceny.
+      base.source = 'archive';
+      base.fetched_at = new Date(new Date(deadline(day)).getTime() - 3 * 3600000).toISOString();
+      base.meals.forEach((m, i) => {
+        const v = m.variants.find((x) => x.active) ?? m.variants.find((x) => x.preferred) ?? m.variants[0];
+        m.variants.forEach((x) => (x.active = x === v));
+        if (day <= today) {
+          const old = !rateable(day);
+          v.my_rating = {
+            menu_name_id: v.id, product_id: '327', designation_id: '1', modified: '0',
+            rating: old ? [5, 4, 0, 5, 3, 4][i % 6] : day < today && i < 2 ? 5 - i : 0,
+            comment: old && i === 4 ? 'Trochę za słone' : '',
+            editable: !old
+          } satisfies RatingSlot;
+        }
+      });
     }
     menus.set(key, base);
   }
   return menus.get(key)!;
 }
 
+function rates(m: DayMenu | null): [number, number] {
+  const slots = (m?.meals ?? []).flatMap((x) => x.variants).map((v) => v.my_rating).filter((r) => r && r.editable);
+  return [slots.length, slots.filter((r) => r!.rating > 0).length];
+}
+
 const local = new Map<string, { accept_default: boolean; opened_at: string | null; changed_at: string | null }>();
 
 function overview(): Overview {
   const days: DayStatus[] = [];
+  const past: DayStatus[] = [];
   const now = NOW.getTime();
   for (const d of (orders as any).days as any[]) {
-    if (d.date < toYmd(NOW)) continue;
     const m = menuFor(d.date, d.pid);
+    const [rate_total, rate_done] = rates(m);
+    if (d.date < today) {
+      past.unshift({
+        date: d.date, weekday: d.weekday, pid: d.pid, order_id: d.order_id, diet: d.diet, delivery_hour: d.delivery_hour,
+        flex: d.flex, server_flag: d.server_flag, chosen: null, total: null, deadline: null, in_window: false, editable: false,
+        state: 'delivered', local: { accept_default: false, opened_at: null, changed_at: null, notified: [] },
+        has_menu: true, rate_total, rate_done
+      });
+      continue;
+    }
     const chosen = m ? m.meals.filter((x) => x.variants.some((v) => v.active)).length : null;
     const total = m ? m.meals.length : null;
     const dl = deadline(d.date);
@@ -58,8 +102,8 @@ function overview(): Overview {
     const loc = local.get(`${d.date}|${d.pid}`) ?? { accept_default: false, opened_at: null, changed_at: null };
     let state: DayStatus['state'];
     if (!inWindow && d.date > opts.maximum_date) state = 'not_yet_available';
-    else if (chosen !== null && chosen === total) state = 'done';
     else if (!editable) state = 'locked';
+    else if (chosen !== null && chosen === total) state = 'done';
     else if (loc.accept_default) state = 'accepted_default';
     else if ((chosen ?? 0) > 0) state = 'partial';
     else state = 'todo';
@@ -78,7 +122,10 @@ function overview(): Overview {
       in_window: inWindow,
       editable,
       state,
-      local: { ...loc, notified: [] }
+      local: { ...loc, notified: [] },
+      has_menu: !!m,
+      rate_total,
+      rate_done
     });
   }
   const pending = days.filter((d) => (d.state === 'todo' || d.state === 'partial') && d.editable);
@@ -88,10 +135,13 @@ function overview(): Overview {
     has_credentials: !noCreds,
     login: noCreds ? null : 'jan@example.com',
     error: null,
+    offline,
     writes_locked: null,
     options: opts,
     orders: (orders as any).orders,
     days: noCreds ? [] : days,
+    past: noCreds ? [] : past,
+    rate_pending: noCreds ? 0 : [...days, ...past].reduce((n, d) => n + d.rate_total - d.rate_done, 0),
     pending_count: noCreds ? 0 : pending.length,
     next_deadline: pending.map((d) => d.deadline!).sort()[0] ?? null,
     refreshing: false
@@ -106,7 +156,22 @@ let settings: Settings = {
   quiet_from: 22,
   quiet_to: 8,
   autostart: true,
-  flag_counts_as_done: false
+  flag_counts_as_done: false,
+  history_days: 90,
+  auto_update_check: true
+};
+
+let update: UpdateInfo = {
+  current: '0.1.0',
+  latest: params.has('update') ? '0.2.0' : '0.1.0',
+  available: params.has('update'),
+  notes: params.has('update') ? 'Zapis menu na dysku i podgląd offline, zaległe przypomnienia po uruchomieniu, oceny dań, aktualizacje z GitHuba.' : null,
+  published_at: null,
+  checked_at: new Date(NOW.getTime() - 40 * 60000).toISOString(),
+  error: null,
+  needs_token: false,
+  has_token: false,
+  can_install: params.has('update')
 };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -155,6 +220,32 @@ export async function mockInvoke(cmd: string, a: any = {}): Promise<unknown> {
       return overview();
     case 'take_pending_navigation':
       return null;
+    case 'rate_meal': {
+      await wait(450);
+      const m = menuFor(a.day, a.pid)!;
+      const slot = m.meals.flatMap((x) => x.variants).map((v) => v.my_rating).find((r) => r?.menu_name_id === a.menuNameId);
+      if (!slot || !slot.editable) throw 'Tego dania nie można już ocenić - panel przyjmuje oceny tylko przez kilka dni po dostawie.';
+      slot.rating = a.rating;
+      slot.comment = a.comment;
+      return clone(m);
+    }
+    case 'test_notification':
+      return null;
+    case 'storage_info':
+      return { days: 23, photos: 612, bytes: 61_400_000 };
+    case 'update_status':
+      return clone(update);
+    case 'check_update':
+      await wait(600);
+      update = { ...update, checked_at: new Date().toISOString() };
+      return clone(update);
+    case 'set_update_token':
+      await wait(400);
+      update = { ...update, has_token: !!a.token, needs_token: false, error: null };
+      return clone(update);
+    case 'install_update':
+      await wait(1500);
+      throw 'W podglądzie w przeglądarce nie ma czego instalować.';
   }
   throw `nieznana komenda ${cmd}`;
 }
