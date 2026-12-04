@@ -251,18 +251,10 @@ pub fn save_session(v: &str) {
     }
 }
 
-/// Token GitHuba do sprawdzania aktualizacji w prywatnym repozytorium.
-pub fn load_github_token() -> Option<String> {
-    entry(KEYRING_GITHUB)?.get_password().ok().filter(|t| !t.is_empty())
-}
-
-pub fn save_github_token(token: Option<&str>) -> Result<(), String> {
-    let e = entry(KEYRING_GITHUB).ok_or("Menedżer poświadczeń niedostępny")?;
-    match token {
-        Some(t) => e.set_password(t).map_err(|e| format!("nie udało się zapisać tokenu: {e}")),
-        None => {
-            let _ = e.delete_credential();
-            Ok(())
-        }
+/// Wersje sprzed upublicznienia repozytorium trzymały tu token GitHuba. Już go nie
+/// używamy, więc sprzątamy wpis z Menedżera poświadczeń.
+pub fn forget_github_token() {
+    if let Some(e) = entry(KEYRING_GITHUB) {
+        let _ = e.delete_credential();
     }
 }

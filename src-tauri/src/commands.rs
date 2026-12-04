@@ -201,22 +201,6 @@ pub async fn check_update(app: AppHandle, state: S<'_>) -> Result<crate::update:
     Ok(info)
 }
 
-/// Zapisuje (albo usuwa) token GitHuba i od razu sprawdza aktualizacje.
-#[tauri::command]
-pub async fn set_update_token(app: AppHandle, state: S<'_>, token: Option<String>) -> Result<crate::update::UpdateInfo, String> {
-    use tauri::Emitter;
-    let token = token.map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
-    if let Some(t) = &token {
-        if t.len() > 300 || !t.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') {
-            return Err("To nie wygląda na token GitHuba.".into());
-        }
-    }
-    store::save_github_token(token.as_deref())?;
-    let info = state.check_update().await;
-    let _ = app.emit("update", &info);
-    Ok(info)
-}
-
 /// Pobiera instalator nowej wersji, sprawdza sumę kontrolną, uruchamia go i zamyka aplikację.
 #[tauri::command]
 pub async fn install_update(app: AppHandle, state: S<'_>) -> Result<(), String> {

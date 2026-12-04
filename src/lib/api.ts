@@ -33,7 +33,6 @@ export const api = {
   storageInfo: () => call<StorageInfo>('storage_info'),
   updateStatus: () => call<UpdateInfo>('update_status'),
   checkUpdate: () => call<UpdateInfo>('check_update'),
-  setUpdateToken: (token: string | null) => call<UpdateInfo>('set_update_token', { token }),
   installUpdate: () => call<void>('install_update')
 };
 

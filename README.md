@@ -67,7 +67,7 @@ Wszystko leży w katalogu konfiguracji aplikacji (`%APPDATA%\pl.wygodnareminder.
 | `state.json`, `settings.json` | stan lokalny dni (oglądane, wysłane przypomnienia) i ustawienia |
 
 Historia jest przycinana do liczby dni z ustawień (domyślnie 90; zdjęcia to ok. 3 MB na dzień).
-Login, hasło, sesja i token GitHuba są w Menedżerze poświadczeń Windows, nie w plikach.
+Login, hasło i sesja są w Menedżerze poświadczeń Windows, nie w plikach.
 
 ## Aktualizacje
 
@@ -75,9 +75,8 @@ Aplikacja co 12 godzin pyta API GitHuba o najnowsze wydanie tego repozytorium. G
 w oknie; po kliknięciu „Zainstaluj” pobiera instalator, sprawdza rozmiar i sumę SHA-256 podaną przez API,
 uruchamia go i zamyka się. Nic nie instaluje się bez kliknięcia.
 
-Repozytorium jest prywatne, więc potrzebny jest token: GitHub → Settings → Developer settings → Fine-grained
-tokens, dostęp tylko do tego repozytorium, uprawnienie **Contents: Read-only**. Wkleja się go raz w
-Ustawienia → Aktualizacje. Po upublicznieniu repozytorium token nie jest potrzebny.
+Zapytania idą bez logowania i wyłącznie do `api.github.com` (publiczne API, limit 60 zapytań na godzinę na adres IP).
+Automatyczne sprawdzanie można wyłączyć w Ustawienia → Aktualizacje.
 
 ## Wydanie wersji
 
@@ -124,3 +123,7 @@ src-tauri/
 docs/research.md          mapa endpointów panelu i wyniki researchu
 design/                   ikona (SVG) i skrypt renderujący PNG
 ```
+
+## Licencja
+
+[MIT](LICENSE). Projekt nie jest powiązany z serwisem Wygodna Dieta.

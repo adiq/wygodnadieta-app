@@ -13,8 +13,6 @@
 
   let storage = $state<StorageInfo | null>(null);
   let checking = $state(false);
-  let token = $state('');
-  let tokenOpen = $state(false);
 
   let s = $state<Settings | null>(null);
   let editLogin = $state(false);
@@ -32,20 +30,6 @@
       const u = await api.checkUpdate();
       onupdate(u);
       if (!u.error && !u.available) ontoast('Masz najnowszą wersję');
-    } catch (e) {
-      ontoast(String(e), 'err');
-    } finally {
-      checking = false;
-    }
-  }
-
-  async function saveToken(value: string | null) {
-    checking = true;
-    try {
-      onupdate(await api.setUpdateToken(value));
-      token = '';
-      tokenOpen = false;
-      ontoast(value ? 'Token zapisany' : 'Token usunięty');
     } catch (e) {
       ontoast(String(e), 'err');
     } finally {
@@ -202,24 +186,6 @@
         {#if update?.checked_at}<p class="desc small">Ostatnie sprawdzenie: {relTime(update.checked_at)}.</p>{/if}
         <label class="switch"><input type="checkbox" bind:checked={s.auto_update_check} /> <span>Sprawdzaj nowe wersje automatycznie (instalacja zawsze po Twoim kliknięciu)</span></label>
 
-        {#if update?.needs_token || tokenOpen}
-          <div class="field">
-            <label for="gh-token">Token GitHuba (repozytorium z wydaniami jest prywatne)</label>
-            <div class="inline">
-              <input id="gh-token" class="input grow" type="password" autocomplete="off" placeholder="github_pat_…" bind:value={token} />
-              <button class="btn sm primary" onclick={() => saveToken(token)} disabled={checking || !token.trim()}>Zapisz</button>
-            </div>
-            <p class="desc small">GitHub → Settings → Developer settings → Fine-grained tokens. Dostęp tylko do repozytorium adiq/wygodnadieta-app, uprawnienie „Contents: Read-only”. Token trafia do Menedżera poświadczeń Windows i jest wysyłany wyłącznie do api.github.com.</p>
-          </div>
-        {/if}
-        {#if update?.has_token}
-          <div class="row">
-            {#if !tokenOpen && !update.needs_token}<button class="btn sm" onclick={() => (tokenOpen = true)}>Zmień token GitHuba</button>{/if}
-            <button class="btn sm ghost danger-text" onclick={() => saveToken(null)}>Usuń token</button>
-          </div>
-        {:else if !update?.needs_token && !tokenOpen}
-          <div class="row"><button class="btn sm ghost" onclick={() => (tokenOpen = true)}>Podaj token GitHuba</button></div>
-        {/if}
       </section>
 
       <section class="safety">
@@ -256,9 +222,6 @@
   .desc.warn { color: var(--amber); }
   .notes { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 12.5px; white-space: pre-wrap; user-select: text; max-height: 160px; overflow: auto; }
   .push { margin-left: auto; }
-  .grow { flex: 1; min-width: 0; height: 32px; }
-  .field { display: flex; flex-direction: column; gap: 6px; }
-  .field label { font-size: 12.5px; font-weight: 600; }
   .acct { display: flex; gap: 12px; align-items: center; }
   .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-strong); display: grid; place-items: center; font-weight: 700; font-size: 16px; }
   .who { display: flex; flex-direction: column; }

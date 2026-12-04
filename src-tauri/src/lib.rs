@@ -77,6 +77,7 @@ pub fn run() {
             }
 
             notify::init(app.handle());
+            store::forget_github_token();
             tray::init(app.handle())?;
             let hidden = std::env::args().any(|a| a == HIDDEN_ARG);
             if !hidden {
@@ -95,7 +96,6 @@ pub fn run() {
             commands::storage_info,
             commands::update_status,
             commands::check_update,
-            commands::set_update_token,
             commands::install_update,
             commands::set_accept_default,
             commands::simulate_move,

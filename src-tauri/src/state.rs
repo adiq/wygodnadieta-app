@@ -203,7 +203,6 @@ impl AppState {
             login_name: Mutex::new(login_name),
             update: Mutex::new(crate::update::UpdateInfo {
                 current: env!("CARGO_PKG_VERSION").to_string(),
-                has_token: store::load_github_token().is_some(),
                 ..Default::default()
             }),
             update_asset: Mutex::new(None),
@@ -575,12 +574,9 @@ impl AppState {
     /// Sprawdza na GitHubie, czy jest nowsze wydanie, i zapamiętuje wynik.
     pub async fn check_update(&self) -> crate::update::UpdateInfo {
         use crate::update::{self, CheckError};
-        let token = store::load_github_token();
-        let result = update::latest_release(token.as_deref()).await;
+        let result = update::latest_release().await;
         let mut info = self.update.lock().unwrap();
-        info.has_token = token.is_some();
         info.checked_at = Some(Utc::now());
-        info.needs_token = false;
         info.error = None;
         match result {
             Ok(r) => {
@@ -591,16 +587,9 @@ impl AppState {
                 info.published_at = r.published_at;
                 *self.update_asset.lock().unwrap() = r.installer.filter(|_| info.available);
             }
-            Err(CheckError::NotVisible) if token.is_none() => {
-                info.needs_token = true;
-                info.error = Some("Repozytorium z wydaniami jest prywatne - podaj token GitHuba z prawem odczytu.".into());
-            }
-            Err(CheckError::NotVisible) => {
-                info.error = Some("Nie znaleziono wydań - token nie ma dostępu do repozytorium albo nie ma jeszcze żadnego wydania.".into());
-            }
-            Err(CheckError::Unauthorized) => {
-                info.needs_token = true;
-                info.error = Some("GitHub odrzucił token (wygasł albo nie ma dostępu do repozytorium).".into());
+            Err(CheckError::NoRelease) => info.error = Some("Na GitHubie nie ma jeszcze żadnego wydania.".into()),
+            Err(CheckError::RateLimited) => {
+                info.error = Some("GitHub chwilowo ogranicza liczbę zapytań z tego adresu - spróbuj za godzinę.".into())
             }
             Err(CheckError::Other(e)) => info.error = Some(e),
         }
@@ -610,7 +599,7 @@ impl AppState {
     /// Pobiera i sprawdza instalator nowej wersji. Zwraca ścieżkę gotowego pliku.
     pub async fn download_update(&self) -> Result<std::path::PathBuf, String> {
         let asset = self.update_asset.lock().unwrap().clone().ok_or("Najpierw sprawdź, czy jest nowa wersja.")?;
-        crate::update::download(&asset, store::load_github_token().as_deref()).await
+        crate::update::download(&asset).await
     }
 
     pub fn storage(&self) -> Usage {

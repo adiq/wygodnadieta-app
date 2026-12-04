@@ -2,6 +2,7 @@
 name = "wd-core"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 description = "Klient panelu wygodnadieta.pl (nieoficjalny) z twardą blokadą niebezpiecznych endpointów"
 
 [dependencies]

@@ -175,7 +175,5 @@ export interface UpdateInfo {
   published_at: string | null;
   checked_at: string | null;
   error: string | null;
-  needs_token: boolean;
-  has_token: boolean;
   can_install: boolean;
 }

@@ -4,8 +4,7 @@
 //! przez użytkownika - pobiera instalator, sprawdza jego rozmiar i sumę SHA-256 podaną
 //! przez API, po czym go uruchamia. Nic nie instaluje się samo.
 //!
-//! Repozytorium może być prywatne: wtedy potrzebny jest token z prawem odczytu
-//! (trzymany w Menedżerze poświadczeń Windows, wysyłany wyłącznie do api.github.com).
+//! Repozytorium jest publiczne, więc zapytania idą bez logowania i wyłącznie do api.github.com.
 
 use chrono::{DateTime, Utc};
 use serde::Serialize;
@@ -24,9 +23,6 @@ pub struct UpdateInfo {
     pub published_at: Option<String>,
     pub checked_at: Option<DateTime<Utc>>,
     pub error: Option<String>,
-    /// GitHub odpowiedział „nie ma takiego repozytorium” - jest prywatne i trzeba tokenu.
-    pub needs_token: bool,
-    pub has_token: bool,
     /// Wydanie zawiera instalator, który da się pobrać i sprawdzić.
     pub can_install: bool,
 }
@@ -40,32 +36,27 @@ fn client() -> Result<reqwest::Client, String> {
         .map_err(|e| e.to_string())
 }
 
-fn authed(req: reqwest::RequestBuilder, token: Option<&str>) -> reqwest::RequestBuilder {
-    let req = req.header("X-GitHub-Api-Version", "2022-11-28");
-    match token {
-        Some(t) => req.bearer_auth(t),
-        None => req,
-    }
-}
-
 #[derive(Debug)]
 pub enum CheckError {
-    /// 404 - repozytorium prywatne (albo brak wydań), bez tokenu go nie widać.
-    NotVisible,
-    /// 401/403 - token odrzucony albo bez dostępu do repozytorium.
-    Unauthorized,
+    /// 404 - nie ma jeszcze żadnego wydania.
+    NoRelease,
+    /// 403/429 - limit zapytań GitHuba dla tego adresu IP.
+    RateLimited,
     Other(String),
 }
 
 /// Pyta GitHuba o najnowsze wydanie.
-pub async fn latest_release(token: Option<&str>) -> Result<Release, CheckError> {
+pub async fn latest_release() -> Result<Release, CheckError> {
     let http = client().map_err(CheckError::Other)?;
-    let req = http.get(format!("{API}/repos/{REPO}/releases/latest")).header("Accept", "application/vnd.github+json");
-    let resp = authed(req, token).send().await.map_err(|_| CheckError::Other("Brak połączenia z GitHubem.".into()))?;
+    let req = http
+        .get(format!("{API}/repos/{REPO}/releases/latest"))
+        .header("Accept", "application/vnd.github+json")
+        .header("X-GitHub-Api-Version", "2022-11-28");
+    let resp = req.send().await.map_err(|_| CheckError::Other("Brak połączenia z GitHubem.".into()))?;
     match resp.status().as_u16() {
         200 => {}
-        404 => return Err(CheckError::NotVisible),
-        401 | 403 => return Err(CheckError::Unauthorized),
+        404 => return Err(CheckError::NoRelease),
+        403 | 429 => return Err(CheckError::RateLimited),
         s => return Err(CheckError::Other(format!("GitHub odpowiedział kodem {s}."))),
     }
     let v: serde_json::Value = resp.json().await.map_err(|e| CheckError::Other(e.to_string()))?;
@@ -77,10 +68,10 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
 }
 
 /// Pobiera instalator i sprawdza rozmiar oraz sumę SHA-256. Zwraca ścieżkę pliku.
-pub async fn download(asset: &Asset, token: Option<&str>) -> Result<std::path::PathBuf, String> {
+pub async fn download(asset: &Asset) -> Result<std::path::PathBuf, String> {
     let http = client()?;
-    let req = http.get(&asset.url).header("Accept", "application/octet-stream");
-    let resp = authed(req, token).send().await.map_err(|_| "Nie udało się pobrać instalatora - brak połączenia.".to_string())?;
+    let req = http.get(&asset.url).header("Accept", "application/octet-stream").header("X-GitHub-Api-Version", "2022-11-28");
+    let resp = req.send().await.map_err(|_| "Nie udało się pobrać instalatora - brak połączenia.".to_string())?;
     if !resp.status().is_success() {
         return Err(format!("Nie udało się pobrać instalatora (kod {}).", resp.status().as_u16()));
     }
@@ -128,18 +119,13 @@ mod tests {
 mod live {
     use super::*;
 
-    /// Ręczny test na żywym GitHubie: `GH_TEST_TOKEN=… cargo test --lib live -- --ignored --nocapture`
+    /// Ręczny test na żywym GitHubie: `cargo test --lib live -- --ignored --nocapture`
     #[tokio::test]
     #[ignore]
     async fn latest_release_and_download() {
-        match latest_release(None).await {
-            Err(CheckError::NotVisible) => println!("bez tokenu: repozytorium niewidoczne (prywatne)"),
-            other => println!("bez tokenu: {other:?}"),
-        }
-        let token = std::env::var("GH_TEST_TOKEN").expect("GH_TEST_TOKEN");
-        let r = latest_release(Some(&token)).await.expect("wydanie");
+        let r = latest_release().await.expect("wydanie");
         println!("najnowsze: {} instalator: {:?}", r.version, r.installer);
-        let path = download(&r.installer.expect("instalator"), Some(&token)).await.expect("pobranie i suma");
+        let path = download(&r.installer.expect("instalator")).await.expect("pobranie i suma");
         println!("pobrano i zweryfikowano: {} ({} B)", path.display(), std::fs::metadata(&path).unwrap().len());
     }
 }

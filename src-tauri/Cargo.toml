@@ -6,6 +6,7 @@ name = "wygodna-reminder"
 version = "0.2.0"
 description = "Przypominajka o wyborze menu Wygodnej Diety"
 authors = ["adiq"]
+license = "MIT"
 edition = "2021"
 
 [lib]

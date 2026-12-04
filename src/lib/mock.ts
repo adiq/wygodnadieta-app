@@ -169,8 +169,6 @@ let update: UpdateInfo = {
   published_at: null,
   checked_at: new Date(NOW.getTime() - 40 * 60000).toISOString(),
   error: null,
-  needs_token: false,
-  has_token: false,
   can_install: params.has('update')
 };
 
@@ -238,10 +236,6 @@ export async function mockInvoke(cmd: string, a: any = {}): Promise<unknown> {
     case 'check_update':
       await wait(600);
       update = { ...update, checked_at: new Date().toISOString() };
-      return clone(update);
-    case 'set_update_token':
-      await wait(400);
-      update = { ...update, has_token: !!a.token, needs_token: false, error: null };
       return clone(update);
     case 'install_update':
       await wait(1500);
