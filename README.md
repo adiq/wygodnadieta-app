@@ -4,6 +4,9 @@ Aplikacja na Windows, która pilnuje wyboru menu w [Wygodnej Diecie](https://www
 Działa w tle w zasobniku systemowym, przypomina przed terminem wyboru i pozwala wybierać dania (ze zdjęciami, kcal,
 makro, alergenami i składem), oceniać to, co przyjechało, oraz przenosić dni dostawy - bez wchodzenia na stronę.
 
+**[⬇ Pobierz najnowszy instalator (Windows)](https://github.com/adiq/wygodnadieta-app/releases/latest/download/WygodnaDietaPrzypominajka-instalator.exe)**
+· [wszystkie wersje](https://github.com/adiq/wygodnadieta-app/releases)
+
 > Nieoficjalne narzędzie. Korzysta z tego samego API co panel klienta na stronie (od wersji 0.2.1 - z nowego
 > panelu uruchomionego w grudniu 2026).
 
@@ -52,8 +55,13 @@ i pozostałe niebezpieczne ścieżki są odrzucane.
 
 ## Instalacja
 
-Pobierz instalator z **Releases** (albo najnowszy build z **Actions → build → Artifacts**),
-uruchom `Wygodna Dieta Przypominajka_x.y.z_x64-setup.exe`, przy pierwszym uruchomieniu podaj e-mail i hasło do panelu.
+1. Pobierz [najnowszy instalator](https://github.com/adiq/wygodnadieta-app/releases/latest/download/WygodnaDietaPrzypominajka-instalator.exe)
+   (link zawsze prowadzi do ostatniego wydania).
+2. Uruchom pobrany plik. Windows może pokazać ostrzeżenie SmartScreen, bo instalator nie jest podpisany -
+   wybierz „Więcej informacji” → „Uruchom mimo to”.
+3. Przy pierwszym uruchomieniu podaj e-mail i hasło do panelu wygodnadieta.pl.
+
+Kolejne wersje aplikacja proponuje sama (Ustawienia → Aktualizacje).
 
 ## Dane na dysku
 

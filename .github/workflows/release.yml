@@ -62,9 +62,14 @@ jobs:
           TAG: ${{ inputs.tag }}
           NOTES: ${{ inputs.notes }}
         run: |
+          # Kopia instalatora pod stałą nazwą - dzięki niej link w README
+          # (releases/latest/download/...) zawsze prowadzi do najnowszej wersji.
+          # Nazwa nie kończy się na "-setup.exe", więc aktualizator w aplikacji jej nie bierze.
+          installer=$(find dist -type f -name '*_x64-setup.exe' | head -n 1)
+          cp "$installer" dist/WygodnaDietaPrzypominajka-instalator.exe
           mapfile -t files < <(find dist -type f -name '*.exe')
           test ${#files[@]} -gt 0
-          footer="Instalator: plik *-setup.exe. Zbudowane w uruchomieniu build #${{ inputs.run_id }} (commit ${{ steps.run.outputs.sha }})."
+          footer="Instalator: WygodnaDietaPrzypominajka-instalator.exe (to samo co plik *-setup.exe). Zbudowane w uruchomieniu build #${{ inputs.run_id }} (commit ${{ steps.run.outputs.sha }})."
           if [ -n "$NOTES" ]; then body="$NOTES"$'\n\n'"$footer"; else body="$footer"; fi
           gh release create "$TAG" "${files[@]}" \
             --repo "${{ github.repository }}" \
