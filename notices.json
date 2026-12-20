@@ -1,3 +1,10 @@
 {
-  "notices": []
+  "notices": [
+    {
+      "id": "2026-12-20-swieta",
+      "title": "Wesołych Świąt i do siego roku!",
+      "text": "Życzymy Wam spokojnych, smacznych Świąt i wszystkiego dobrego w Nowym Roku.\n\nNie zapomnijcie dobrze ustawić swoich diet na okres świąteczno-noworoczny: dostawy i terminy wyboru menu są w tych dniach przesunięte, więc warto zajrzeć do listy dni wcześniej niż zwykle.",
+      "published_at": "2026-12-20T20:00:00+01:00"
+    }
+  ]
 }
