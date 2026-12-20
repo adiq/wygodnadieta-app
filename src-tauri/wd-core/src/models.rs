@@ -1,10 +1,11 @@
 use chrono::{DateTime, NaiveDate, NaiveDateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-/// Zamówienie z listy w panelu.
+/// Zamówienie z listy w panelu (`/api/account/orders`).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Order {
     pub order_id: String,
+    /// Identyfikator diety w panelu (np. `g18-123456`), do której należy zamówienie.
     pub designation_id: String,
     pub starts: NaiveDate,
     pub ends: NaiveDate,
@@ -13,7 +14,7 @@ pub struct Order {
     pub status: String,
 }
 
-/// Jeden dzień dostawy (wiersz `input.day_{pid}_{data}` w panelu).
+/// Jeden dzień dostawy. `pid` to numer zamówienia, do którego dzień należy.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct DeliveryDay {
     pub date: NaiveDate,
@@ -26,8 +27,14 @@ pub struct DeliveryDay {
     pub flex_preference: String,
     /// Dieta z wyborem menu.
     pub flex: bool,
-    /// Serwerowa flaga „menu na ten dzień było zmieniane” (`data-flex-changed-date`).
+    /// Serwerowa flaga „menu na ten dzień zostało wybrane” (`daysInfo.menuSelected`).
     pub server_flag: bool,
+    /// Identyfikator zestawu (dnia w zamówieniu) - potrzebny przy przenoszeniu dnia.
+    #[serde(default)]
+    pub set_id: Option<String>,
+    /// Termin wyboru menu podany przez panel (czas polski).
+    #[serde(default)]
+    pub closes_at: Option<NaiveDateTime>,
 }
 
 /// Wynik parsowania strony zamówień.
@@ -42,23 +49,39 @@ pub struct OrdersPage {
     pub periods: Vec<(String, Vec<NaiveDate>)>,
 }
 
-/// `/flexmenu/options`
+/// Okno, dla którego panel udostępnia menu (dni z odpowiedzi `/menu`).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct FlexOptions {
-    /// Ile dni (bez niedziel) przed dostawą mija termin wyboru.
+    /// Zapasowa reguła terminu (dni wstecz bez niedziel, godzina) - używana tylko
+    /// wtedy, gdy panel nie podał terminu dla dnia.
+    #[serde(default = "default_back")]
     pub back: u32,
+    #[serde(default = "default_hour")]
     pub hour: u32,
+    #[serde(default)]
     pub minute: u32,
+    /// Pierwszy i ostatni dzień z opublikowanym menu.
     pub minimum_date: NaiveDate,
     pub maximum_date: NaiveDate,
-    /// (klucz, wartość) z `blocked_days` - semantyka jak w `flex-menu.js`.
+    #[serde(default)]
     pub blocked_days: Vec<(NaiveDateTime, NaiveDateTime)>,
+}
+
+fn default_back() -> u32 {
+    2
+}
+
+fn default_hour() -> u32 {
+    16
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Attribute {
     pub id: i64,
     pub name: String,
+    /// Adres ikony na CDN.
+    #[serde(default)]
+    pub icon: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -81,8 +104,11 @@ pub struct Variant {
     pub reheat: bool,
     pub photo_version: Option<String>,
     pub rating: Option<f64>,
-    /// Pełna nazwa dania (`meal.name`) - `name` bywa ucięta.
+    /// Pełna nazwa dania - `name` bywała ucięta w starym panelu.
     pub full_name: Option<String>,
+    /// Adres zdjęcia na CDN.
+    #[serde(default)]
+    pub image: Option<String>,
     /// Ocena użytkownika ze strony „Twoje menu” (tylko dania, które były w dostawie).
     #[serde(default)]
     pub my_rating: Option<RatingSlot>,
@@ -105,7 +131,7 @@ impl Meal {
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum MenuSource {
-    /// Prosto z panelu (`/pl/flexmenu/menu`) - dzień jest w oknie wyboru.
+    /// Prosto z panelu (`/menu`) - dzień jest w oknie wyboru.
     #[default]
     Live,
     /// Kopia zapisana lokalnie - panel nie zwraca już menu tego dnia albo brak sieci.
@@ -114,7 +140,7 @@ pub enum MenuSource {
     Delivered,
 }
 
-/// Menu jednego dnia (`/pl/flexmenu/menu`).
+/// Menu jednego dnia.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct DayMenu {
     pub date: NaiveDate,
@@ -133,33 +159,37 @@ impl DayMenu {
     }
 }
 
-/// Wynik symulacji przeniesienia dnia (`przenies_dzien?s=1`).
+/// Wynik podglądu przeniesienia dnia (`sets/reschedule` z `preview: true`).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct MoveSimulation {
     pub ok: bool,
-    /// Kod błędu z serwera, np. `moveday_flex_day_exists`.
+    /// Komunikat albo kod błędu z serwera.
     pub info: Option<String>,
-    /// Suma (stara − nowa cena) po wszystkich zamówieniach: >0 = taniej, <0 = drożej.
+    /// Różnica ceny: >0 = taniej, <0 = drożej.
     pub price_delta: f64,
     pub promo: String,
-    /// `old_discount_code_is_master == 0` → zamówienie z CRM, serwer nie symuluje ceny.
+    /// Zostawione dla zgodności z interfejsem - nowy panel zawsze liczy cenę.
     pub crm_without_price_simulation: bool,
     pub raw: serde_json::Value,
 }
 
-/// Miejsce na ocenę dania (`div.rating` na stronie „Twoje menu”).
+/// Miejsce na ocenę dania z dostawy (`ratings/day/{data}`).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct RatingSlot {
     /// Identyfikator dania - ten sam co `Variant::id`.
     pub menu_name_id: String,
     pub product_id: String,
     pub designation_id: String,
-    /// Znacznik czasu ze strony, odsyłany bez zmian przy zapisie oceny.
+    /// Pole starego panelu, nieużywane.
+    #[serde(default)]
     pub modified: String,
+    /// Identyfikator pozycji dostawy - to on idzie w zapisie oceny.
+    #[serde(default)]
+    pub item_id: String,
     /// 0 = brak oceny, 1-5 = liczba gwiazdek.
     pub rating: u8,
     pub comment: String,
-    /// Czy panel nadal pozwala ocenić to danie (jest na aktualnej stronie „Twoje menu”).
+    /// Czy panel nadal pozwala ocenić to danie.
     #[serde(default)]
     pub editable: bool,
 }
@@ -182,9 +212,13 @@ pub struct MyMeal {
     /// Danie do podgrzania (gwiazdka przy nazwie).
     pub reheat: bool,
     pub rating: Option<RatingSlot>,
+    #[serde(default)]
+    pub image: Option<String>,
+    #[serde(default)]
+    pub attributes: Vec<Attribute>,
 }
 
-/// Jeden dzień ze strony „Twoje menu” (`GET /pl/konto/menu/{designation_id}`).
+/// Dania z dostawy jednego dnia (`ratings/day/{data}`).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct MyMenuDay {
     pub date: NaiveDate,

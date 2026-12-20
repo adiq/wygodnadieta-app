@@ -66,7 +66,7 @@
           {:else if d.state === 'locked' && toRate(d) > 0}
             <span class="rate"><Icon name="star" size={11} /> oceń dania ({toRate(d)})</span>
           {:else if d.state === 'locked'}
-            <span><Icon name="lock" size={12} /> dostawa {d.delivery_hour}</span>
+            <span><Icon name="lock" size={12} /> {d.delivery_hour ? `dostawa ${d.delivery_hour}` : 'po terminie'}</span>
           {:else}
             <span>{kcal(d.diet)} kcal</span>
           {/if}

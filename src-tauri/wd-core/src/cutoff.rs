@@ -1,11 +1,12 @@
-//! Termin wyboru menu - port `$.FlexMenu.calculateRemainingTime` z `flex-menu.js`.
+//! Termin wyboru menu.
 //!
-//! Dla dnia dostawy D cofamy się o `back` dni, nie licząc niedziel
+//! Panel podaje termin przy każdym dniu ([`DeliveryDay::closes_at`]) i to on obowiązuje.
+//! Reguła zapasowa (gdyby terminu zabrakło): dla dnia dostawy D cofamy się o `back` dni, nie licząc niedziel
 //! (+1, jeśli D to niedziela - dostawa niedzielna przychodzi w sobotę),
 //! i ustawiamy godzinę `hour:minute` czasu polskiego.
 
-use crate::models::FlexOptions;
-use chrono::{DateTime, Datelike, Duration, NaiveDate, NaiveTime, TimeZone, Utc, Weekday};
+use crate::models::{DeliveryDay, FlexOptions};
+use chrono::{DateTime, Datelike, Duration, NaiveDate, NaiveDateTime, NaiveTime, TimeZone, Utc, Weekday};
 use chrono_tz::Europe::Warsaw;
 
 pub fn deadline(day: NaiveDate, opts: &FlexOptions) -> DateTime<Utc> {
@@ -31,11 +32,24 @@ pub fn deadline(day: NaiveDate, opts: &FlexOptions) -> DateTime<Utc> {
         }
     }
 
+    warsaw_to_utc(local)
+}
+
+/// Czas polski → UTC.
+pub fn warsaw_to_utc(local: NaiveDateTime) -> DateTime<Utc> {
     Warsaw
         .from_local_datetime(&local)
         .earliest()
         .unwrap_or_else(|| Warsaw.from_utc_datetime(&local))
         .with_timezone(&Utc)
+}
+
+/// Termin wyboru menu dla dnia: ten z panelu, a gdy go brak - z reguły zapasowej.
+pub fn day_deadline(day: &DeliveryDay, opts: &FlexOptions) -> DateTime<Utc> {
+    match day.closes_at {
+        Some(local) => warsaw_to_utc(local),
+        None => deadline(day.date, opts),
+    }
 }
 
 /// Czy dzień jest w oknie, w którym serwer pozwala wybierać menu.

@@ -1,0 +1,3748 @@
+{
+ "diet": {
+  "id": "g18-100001",
+  "name": "Dieta z wyborem",
+  "withMenuChoice": true
+ },
+ "meals": [
+  {
+   "id": "1",
+   "label": "Śniadanie"
+  },
+  {
+   "id": "3",
+   "label": "Drugie Śniadanie"
+  },
+  {
+   "id": "4",
+   "label": "Obiad"
+  },
+  {
+   "id": "5",
+   "label": "Podwieczorek"
+  },
+  {
+   "id": "6",
+   "label": "Kolacja"
+  },
+  {
+   "id": "8",
+   "label": "Przekąska"
+  }
+ ],
+ "dishes": [
+  {
+   "id": "372214",
+   "title": "Jajko z sosem szczypiorkowym, plasterki pieczonego schabu, cząstki rzodkiewki, pumpernikiel",
+   "kcal": 540,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ND4-Ś-4.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "jaja kurze gotowane, rzodkiewka, pumpernikiel,  schab pieczony, majonez, jogurt typu greckiego, sałata karbowana, szczypiorek",
+   "nutrition": {
+    "Białko": "26,5 g",
+    "Tłuszcze": "39,3 g",
+    "w tym kwasy nasycone": "11,5 g",
+    "Węglowodany": "19,2 g",
+    "w tym cukry": "6,8 g",
+    "Błonnik": "6,1 g",
+    "Sól": "2,10 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, soja, mleko, gorczyca",
+   "attributes": [
+    {
+     "id": "15",
+     "code": "MW",
+     "name": "zawiera mięso wieprzowe",
+     "nameEn": "Contains pork",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/347_atrybut-15_cf33c6b8.png"
+    }
+   ]
+  },
+  {
+   "id": "372245",
+   "title": "Sernik waniliowy na owsianym spodzie",
+   "kcal": 380,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ND4-2Ś-4.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "twaróg do wypieków, jogurt typu greckiego, białko jaja kurzego, żółtko jaja kurzego, mąka owsiana, budyń waniliowy, cukier puder, płatki owsiane górskie, pasta arachidowa, kakao",
+   "nutrition": {
+    "Białko": "19,2 g",
+    "Tłuszcze": "19,3 g",
+    "w tym kwasy nasycone": "8,8 g",
+    "Węglowodany": "29,8 g",
+    "w tym cukry": "13,1 g",
+    "Błonnik": "1,9 g",
+    "Sól": "0,33 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, orzeszki ziemne, mleko",
+   "attributes": [
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372261",
+   "title": "Węgierski pörkölt wołowy z kolorową papryką, pomidorami i czerwoną fasolą, pełnoziarniste penne z natką pietruszki",
+   "kcal": 600,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ND4-O-1.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "udziec wołowy, pełnoziarnisty makaron penne, papryka czerwona, papryka zielona, cebula, pulpa pomidorowa, koncentrat pomidorowy, fasola czerwona konserwowa, olej rzepakowy, natka pietruszki, czosnek, przyprawy",
+   "nutrition": {
+    "Białko": "54,2 g",
+    "Tłuszcze": "13,1 g",
+    "w tym kwasy nasycone": "3,5 g",
+    "Węglowodany": "62,8 g",
+    "w tym cukry": "15,6 g",
+    "Błonnik": "12,6 g",
+    "Sól": "1,66 g"
+   },
+   "allergens": "zboża zawierające gluten",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372305",
+   "title": "Sałatka ziemniaczana z bobem, pomidorkami cherry, suszonymi pomidorami i koperkiem",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ND4-P-5.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "ziemniaki, pomidorki koktajlowe, bób, suszone pomidory, cebula czerwona, koperek, olej rzepakowy, musztarda, bazylia, syrop z agawy, przyprawy",
+   "nutrition": {
+    "Białko": "9,0 g",
+    "Tłuszcze": "5,5 g",
+    "w tym kwasy nasycone": "0,5 g",
+    "Węglowodany": "34,0 g",
+    "w tym cukry": "9,1 g",
+    "Błonnik": "5,8 g",
+    "Sól": "1,57 g"
+   },
+   "allergens": "gorczyca, dwutlenek siarki i siarczyny",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372323",
+   "title": "Krokiety z pieczarkami i mozzarellą",
+   "kcal": 500,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/003/660/2_s_1_1778507851.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "pieczarka, mąka pszenna, masa jajowa pasteryzowana, mleko UHT 0,5%, ser mozzarella light, cebula, bułka tarta, olej rzepakowy, przyprawy",
+   "nutrition": {
+    "Białko": "30,3 g",
+    "Tłuszcze": "16,2 g",
+    "w tym kwasy nasycone": "5,7 g",
+    "Węglowodany": "56,9 g",
+    "w tym cukry": "6,4 g",
+    "Błonnik": "4,5 g",
+    "Sól": "0,97 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, mleko",
+   "attributes": [
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372350",
+   "title": "Jogurt stracciatella z müesli z siemieniem lnianym, sezamem, nasionami chia i jagodami goji",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ND4-D-1.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "jogurt typu greckiego, płatki owsiane górskie, gorzka czekolada, orzechy arachidowe, pestki słonecznika łuskane, jagody goji, cukier puder, sezam, siemię lniane, nasiona chia",
+   "nutrition": {
+    "Białko": "7,8 g",
+    "Tłuszcze": "17,5 g",
+    "w tym kwasy nasycone": "7,2 g",
+    "Węglowodany": "15,0 g",
+    "w tym cukry": "8,8 g",
+    "Błonnik": "2,8 g",
+    "Sól": "0,13 g"
+   },
+   "allergens": "zboża zawierające gluten, orzeszki ziemne, soja, mleko, nasiona sezamu",
+   "attributes": [
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372610",
+   "title": "Placuszki owsiane z musem truskawkowo-jeżynowym i serkiem waniliowym",
+   "kcal": 540,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/WT5-Ś-1.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "serek homogenizowany waniliowy, truskawki, maślanka, mąka owsiana, jeżyny, masa jajowa pasteryzowana, cukier, cukier puder, cukier wanilinowy, olej rzepakowy, wiórki kokosowe, proszek do pieczenia, syrop z agawy, przyprawy",
+   "nutrition": {
+    "Białko": "23,0 g",
+    "Tłuszcze": "19,3 g",
+    "w tym kwasy nasycone": "10,0 g",
+    "Węglowodany": "70,2 g",
+    "w tym cukry": "41,4 g",
+    "Błonnik": "7,6 g",
+    "Sól": "0,27 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, mleko",
+   "attributes": [
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372655",
+   "title": "Truskawkowy sernik na zimno",
+   "kcal": 380,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/WT5-2Ś-5.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "jogurt typu greckiego, truskawki, woda, mleko UHT 0,5%, galaretka truskawkowa, cukier, żelatyna wieprzowa",
+   "nutrition": {
+    "Białko": "13,9 g",
+    "Tłuszcze": "12,4 g",
+    "w tym kwasy nasycone": "6,1 g",
+    "Węglowodany": "45,4 g",
+    "w tym cukry": "42,6 g",
+    "Błonnik": "2,4 g",
+    "Sól": "0,18 g"
+   },
+   "allergens": "mleko",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "19",
+     "code": "ZP",
+     "name": "zawiera żelatynę wieprzową",
+     "nameEn": "Contains pork gelatine",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/351_atrybut-19_a81b393c.png"
+    }
+   ]
+  },
+  {
+   "id": "372663",
+   "title": "Kurczak piri-piri z kolorowym ryżem i sałatką z pomidorkami koktajlowymi, kukurydzą i dressingiem limonkowym",
+   "kcal": 600,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/WT5-O-1.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "filet z piersi kurczaka, bulion warzywny, pomidorki koktajlowe, pomarańcza, papryka czerwona, ryż długoziarnisty, papryka żółta, pulpa pomidorowa, cebula czerwona, kukurydza konserwowa, woda, ryż czerwony, ryż czarny, olej rzepakowy, mieszanka sałat, koncentrat pomidorowy, miód wielokwiatowy, musztarda, sok z limonki NFC, papryka jalapeno, czosnek, papryka chili, przyprawy",
+   "nutrition": {
+    "Białko": "43,9 g",
+    "Tłuszcze": "14,5 g",
+    "w tym kwasy nasycone": "1,6 g",
+    "Węglowodany": "70,1 g",
+    "w tym cukry": "22,1 g",
+    "Błonnik": "7,0 g",
+    "Sól": "1,44 g"
+   },
+   "allergens": "gorczyca",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372703",
+   "title": "Skyr mango-marakuja z orzechową granolą",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/003/673/2_s_1_1778508162.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "skyr naturalny, pulpa z mango bez dodatku cukru, granola orzechowa, pulpa z marakui",
+   "nutrition": {
+    "Białko": "20,1 g",
+    "Tłuszcze": "4,6 g",
+    "w tym kwasy nasycone": "0,8 g",
+    "Węglowodany": "33,3 g",
+    "w tym cukry": "22,9 g",
+    "Błonnik": "1,8 g",
+    "Sól": "0,38 g"
+   },
+   "allergens": "zboża zawierające gluten, orzeszki ziemne, soja, mleko",
+   "attributes": [
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372732",
+   "title": "Placki ziemniaczano-serowe ze skwarkami z boczku, cebulką i sosem koperkowym",
+   "kcal": 500,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/003/637/2_s_1_1778508186.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "ziemniaki, jogurt naturalny, cebula, boczek wędzony surowy, ser mozzarella, mąka pszenna, koperek, majonez, olej rzepakowy, przyprawy",
+   "nutrition": {
+    "Białko": "21,0 g",
+    "Tłuszcze": "24,9 g",
+    "w tym kwasy nasycone": "9,5 g",
+    "Węglowodany": "50,2 g",
+    "w tym cukry": "9,0 g",
+    "Błonnik": "4,5 g",
+    "Sól": "2,05 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, mleko, gorczyca",
+   "attributes": [
+    {
+     "id": "15",
+     "code": "MW",
+     "name": "zawiera mięso wieprzowe",
+     "nameEn": "Contains pork",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/347_atrybut-15_cf33c6b8.png"
+    }
+   ]
+  },
+  {
+   "id": "372743",
+   "title": "Suszone śliwki w czekoladzie kokosowej",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/WT5-D-3.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "śliwka suszona, gorzka czekolada, wiórki kokosowe",
+   "nutrition": {
+    "Białko": "3,6 g",
+    "Tłuszcze": "12,0 g",
+    "w tym kwasy nasycone": "7,9 g",
+    "Węglowodany": "24,7 g",
+    "w tym cukry": "24,7 g",
+    "Błonnik": "5,5 g",
+    "Sól": "0,02 g"
+   },
+   "allergens": "soja",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372803",
+   "title": "Pasztet z kurczaka z rozmarynem, plasterki żółtego sera, cząstki ogórka kiszonego, pieczywo żytnie",
+   "kcal": 540,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/SB5-Ś-2.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "mięso z udźca kurczaka bez skóry, ogórek kiszony, chleb żytni, ser żółty, śmietanka UHT 18%, soczewica zielona, cebula, masa jajowa pasteryzowana, sałata karbowana, olej rzepakowy, czosnek, przyprawy",
+   "nutrition": {
+    "Białko": "36,9 g",
+    "Tłuszcze": "23,5 g",
+    "w tym kwasy nasycone": "10,8 g",
+    "Węglowodany": "37,2 g",
+    "w tym cukry": "3,0 g",
+    "Błonnik": "6,1 g",
+    "Sól": "2,94 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, mleko, gorczyca",
+   "attributes": [
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372808",
+   "title": "Chrzanowy serek z wędzonym łososiem, pomidorki koktajlowe, pieczywo żytnie z siemieniem lnianym",
+   "kcal": 540,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-Ś-2.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "pomidorki koktajlowe, chleb żytni z siemieniem lnianym, serek śmietankowy, twaróg półtłusty, łosoś wędzony, jogurt typu greckiego, chrzan, sałata karbowana, sok cytrynowy NFC, szczypiorek, przyprawy",
+   "nutrition": {
+    "Białko": "30,9 g",
+    "Tłuszcze": "25,3 g",
+    "w tym kwasy nasycone": "12,6 g",
+    "Węglowodany": "41,0 g",
+    "w tym cukry": "9,1 g",
+    "Błonnik": "5,7 g",
+    "Sól": "3,89 g"
+   },
+   "allergens": "zboża zawierające gluten, ryby, mleko, dwutlenek siarki i siarczyny",
+   "attributes": [
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "6",
+     "code": "RY",
+     "name": "z rybą",
+     "nameEn": "Contains fish",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/345_atrybut-6_3ff7a0dc.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372813",
+   "title": "Smalczyk z fasoli i kaszy gryczanej z jabłkiem, cebulką i pestkami dyni, słupki ogórka, bezglutenowa ciabatka z ziarnami",
+   "kcal": 540,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "fasola biała konserwowa, ogórek, bezglutenowa ciabatka z ziarnami, cebula, pestki dyni łuskane, kasza gryczana biała, olej rzepakowy, jabłko suszone, przyprawy",
+   "nutrition": {
+    "Białko": "23,7 g",
+    "Tłuszcze": "19,4 g",
+    "w tym kwasy nasycone": "2,6 g",
+    "Węglowodany": "54,6 g",
+    "w tym cukry": "11,0 g",
+    "Błonnik": "18,3 g",
+    "Sól": "2,32 g"
+   },
+   "allergens": "soja, dwutlenek siarki i siarczyny",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372818",
+   "title": "Pełnoziarniste placuszki z ricottą, konfiturą malinowo-różaną, owocami i prażonymi migdałami",
+   "kcal": 540,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-Ś-5.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "owoce, ricotta, mąka pszenna pełnoziarnista (typ 2000), masa jajowa pasteryzowana, maliny, maślanka, migdał blanszowany, marmolada różana, miód wielokwiatowy, jagody goji, cukier, olej rzepakowy, proszek do pieczenia",
+   "nutrition": {
+    "Białko": "23,5 g",
+    "Tłuszcze": "28,1 g",
+    "w tym kwasy nasycone": "10,2 g",
+    "Węglowodany": "60,5 g",
+    "w tym cukry": "31,6 g",
+    "Błonnik": "8,1 g",
+    "Sól": "0,71 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, mleko, orzechy",
+   "attributes": [
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372823",
+   "title": "Chlebek bananowy z kremem czekoladowym, orzechami laskowymi i owocami",
+   "kcal": 540,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/SB5-Ś-4.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "owoce, roślinna sojowa alternatywa jogurtu, mąka pszenna, banan, napój sojowy, orzechy laskowe, cukier, olej rzepakowy, gorzka czekolada, kakao, cukier puder, siemię lniane, proszek do pieczenia, sok z limonki NFC, sok cytrynowy NFC, przyprawy",
+   "nutrition": {
+    "Białko": "15,9 g",
+    "Tłuszcze": "26,1 g",
+    "w tym kwasy nasycone": "3,9 g",
+    "Węglowodany": "62,3 g",
+    "w tym cukry": "34,0 g",
+    "Błonnik": "6,4 g",
+    "Sól": "0,37 g"
+   },
+   "allergens": "zboża zawierające gluten, soja, orzechy",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372847",
+   "title": "Sernik z białą czekoladą i polewą pistacjową",
+   "kcal": 380,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-2Ś-1.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "twaróg do wypieków, białko jaja kurzego, jogurt naturalny, żółtko jaja kurzego, biała czekolada, pasta pistacjowa, śmietanka UHT 30%, cukier, skrobia ziemniaczana, olej rzepakowy",
+   "nutrition": {
+    "Białko": "23,6 g",
+    "Tłuszcze": "22,4 g",
+    "w tym kwasy nasycone": "10,2 g",
+    "Węglowodany": "22,1 g",
+    "w tym cukry": "16,9 g",
+    "Błonnik": "1,0 g",
+    "Sól": "0,41 g"
+   },
+   "allergens": "jaja, soja, mleko, orzechy",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372851",
+   "title": "Śródziemnomorska sałatka z brązowym ryżem, szpinakiem, ogórkiem, serkiem greckim, czerwoną cebulką i bazylią",
+   "kcal": 380,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-2Ś-2.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "ogórek, ryż brązowy, serek typu greckiego, szpinak, cebula czerwona, olej rzepakowy, koperek, bazylia, natka pietruszki, musztarda, syrop z agawy, ocet winny czerwony, przyprawy",
+   "nutrition": {
+    "Białko": "12,8 g",
+    "Tłuszcze": "15,5 g",
+    "w tym kwasy nasycone": "6,4 g",
+    "Węglowodany": "42,8 g",
+    "w tym cukry": "5,8 g",
+    "Błonnik": "2,9 g",
+    "Sól": "1,77 g"
+   },
+   "allergens": "mleko, gorczyca, dwutlenek siarki i siarczyny",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372855",
+   "title": "Ciasto owsiane z gruszką, rodzynkami i migdałową kruszonką",
+   "kcal": 380,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-2Ś-4.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "gruszka, płatki owsiane bezglutenowe, skrobia ziemniaczana, rodzynki, margaryna roślinna, siemię lniane, mąka migdałowa, syrop z agawy, pasta arachidowa, cukier, sok cytrynowy NFC, przyprawy",
+   "nutrition": {
+    "Białko": "8,7 g",
+    "Tłuszcze": "10,7 g",
+    "w tym kwasy nasycone": "2,3 g",
+    "Węglowodany": "62,1 g",
+    "w tym cukry": "27,8 g",
+    "Błonnik": "8,1 g",
+    "Sól": "0,05 g"
+   },
+   "allergens": "orzeszki ziemne, orzechy, dwutlenek siarki i siarczyny",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372859",
+   "title": "Bananowiec z orzechami włoskimi",
+   "kcal": 380,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-2Ś-3.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "mąka pszenna, napój sojowy, banan, orzechy włoskie, cukier wanilinowy, siemię lniane, olej rzepakowy, proszek do pieczenia",
+   "nutrition": {
+    "Białko": "10,2 g",
+    "Tłuszcze": "12,9 g",
+    "w tym kwasy nasycone": "1,3 g",
+    "Węglowodany": "50,3 g",
+    "w tym cukry": "16,1 g",
+    "Błonnik": "3,4 g",
+    "Sól": "0,07 g"
+   },
+   "allergens": "zboża zawierające gluten, soja, orzechy",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372863",
+   "title": "Kremowe orzotto z kurczakiem, suszonymi pomidorami i szpinakiem",
+   "kcal": 380,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-2Ś-5.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "filet z piersi kurczaka, szpinak, roślinna alternatywa śmietany, makron orzo, cebula, bulion warzywny, suszone pomidory, sok cytrynowy NFC, płatki drożdżowe, czosnek, olej rzepakowy, przyprawy",
+   "nutrition": {
+    "Białko": "31,1 g",
+    "Tłuszcze": "10,5 g",
+    "w tym kwasy nasycone": "3,2 g",
+    "Węglowodany": "37,8 g",
+    "w tym cukry": "6,2 g",
+    "Błonnik": "3,5 g",
+    "Sól": "1,52 g"
+   },
+   "allergens": "zboża zawierające gluten, seler, dwutlenek siarki i siarczyny",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372887",
+   "title": "Pappardelle z polędwiczką wieprzową w sosie grzybowym z Grana Padano i natką pietruszki",
+   "kcal": 600,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/003/662/2_s_1_1778508450.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "polędwiczki wieprzowe, bulion grzybowy, makaron pappardelle, podgrzybek, śmietanka UHT 18%, cebula, Grana Padano DOP, natka pietruszki, masło, grzyby suszone, czosnek, przyprawy",
+   "nutrition": {
+    "Białko": "44,0 g",
+    "Tłuszcze": "18,6 g",
+    "w tym kwasy nasycone": "10,6 g",
+    "Węglowodany": "63,5 g",
+    "w tym cukry": "5,1 g",
+    "Błonnik": "6,0 g",
+    "Sól": "1,09 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, mleko, seler",
+   "attributes": [
+    {
+     "id": "15",
+     "code": "MW",
+     "name": "zawiera mięso wieprzowe",
+     "nameEn": "Contains pork",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/347_atrybut-15_cf33c6b8.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372871",
+   "title": "Makaron ryżowy z kurczakiem w sosie orzechowym, różyczki brokułu z kolorowym sezamem",
+   "kcal": 600,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-O-1.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "brokuł, filet z piersi kurczaka, bulion warzywny, papryka czerwona, makaron ryżowy, papryka żółta, cebula, pasta arachidowa, pasta curry zielona, sok z limonki NFC, miód wielokwiatowy, grzyby Mun suszone, olej rzepakowy, sos sojowy bezglutenowy, skrobia ziemniaczana, ocet ryżowy, olej sezamowy, sezam, sezam czarny, szczypiorek, cukier trzcinowy, czosnek, imbir, przyprawy",
+   "nutrition": {
+    "Białko": "49,3 g",
+    "Tłuszcze": "16,3 g",
+    "w tym kwasy nasycone": "2,5 g",
+    "Węglowodany": "57,5 g",
+    "w tym cukry": "12,3 g",
+    "Błonnik": "4,7 g",
+    "Sól": "2,51 g"
+   },
+   "allergens": "orzeszki ziemne, soja, gorczyca, nasiona sezamu, dwutlenek siarki i siarczyny",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372875",
+   "title": "Gulasz wołowy z bakłażanem, cukinią i papryką, kasza orkiszowa z czerwonym sorgo i zielonym groszkiem",
+   "kcal": 600,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-O-2.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "udziec wołowy, papryka czerwona, cukinia, pomidory krojone, pulpa pomidorowa, bakłażan, kasza orkiszowa, zielony groszek, cebula, koncentrat pomidorowy, sorgo czerwone, bulion warzywny, olej rzepakowy, natka pietruszki, mąka pszenna pełnoziarnista (typ 2000), przyprawy",
+   "nutrition": {
+    "Białko": "43,7 g",
+    "Tłuszcze": "17,8 g",
+    "w tym kwasy nasycone": "3,3 g",
+    "Węglowodany": "59,8 g",
+    "w tym cukry": "16,4 g",
+    "Błonnik": "12,4 g",
+    "Sól": "1,94 g"
+   },
+   "allergens": "zboża zawierające gluten, seler",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372879",
+   "title": "Makaron orecchiette w kremowym sosie z ciecierzycą, sałatka caprese z mozzarellą, pomidorami i bazyliowym pesto",
+   "kcal": 600,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/WT5-O-5.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "pomidor malinowy, ser mozzarella, makaron orecchiette, ciecierzyca konserwowa, roślinna alternatywa śmietany, pomidory krojone, cebula, bulion warzywny, bazylia, koncentrat pomidorowy, olej rzepakowy, orzechy nerkowca, czosnek, woda, płatki drożdżowe, sok cytrynowy NFC, natka pietruszki, przyprawy",
+   "nutrition": {
+    "Białko": "26,0 g",
+    "Tłuszcze": "28,0 g",
+    "w tym kwasy nasycone": "10,3 g",
+    "Węglowodany": "62,2 g",
+    "w tym cukry": "11,6 g",
+    "Błonnik": "7,6 g",
+    "Sól": "1,41 g"
+   },
+   "allergens": "zboża zawierające gluten, mleko, orzechy, seler",
+   "attributes": [
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372883",
+   "title": "Miruna w sosie porowym, kolorowy ryż, surówka z marchewki i selera",
+   "kcal": 600,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-O-4.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "Miruna (filet), marchew, por, seler, śmietanka UHT 18%, ryż długoziarnisty, ryż czarny, jabłko, śmietana 18%, masło, chrzan, sok cytrynowy NFC, koperek, mąka pszenna, cukier, przyprawy",
+   "nutrition": {
+    "Białko": "40,7 g",
+    "Tłuszcze": "20,5 g",
+    "w tym kwasy nasycone": "11,2 g",
+    "Węglowodany": "58,7 g",
+    "w tym cukry": "12,5 g",
+    "Błonnik": "9,5 g",
+    "Sól": "1,08 g"
+   },
+   "allergens": "zboża zawierające gluten, ryby, mleko, seler, dwutlenek siarki i siarczyny",
+   "attributes": [
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "6",
+     "code": "RY",
+     "name": "z rybą",
+     "nameEn": "Contains fish",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/345_atrybut-6_3ff7a0dc.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372911",
+   "title": "Bułeczki drożdżowe z jogurtem limonkowym",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-P-5.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "skyr naturalny, bułeczka drożdżowa, cukier puder, skórka z limonki",
+   "nutrition": {
+    "Białko": "14,7 g",
+    "Tłuszcze": "4,7 g",
+    "w tym kwasy nasycone": "2,0 g",
+    "Węglowodany": "34,9 g",
+    "w tym cukry": "16,9 g",
+    "Błonnik": "0,8 g",
+    "Sól": "0,48 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, mleko",
+   "attributes": [
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372895",
+   "title": "Krem z marchwi z kurkumą i natką pietruszki",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/002/053/2_s_1769085730.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "bulion warzywny, marchew, ziemniaki, mleczko kokosowe, cebula, natka pietruszki, oliwa z oliwek, imbir, czosnek, kurkuma, przyprawy",
+   "nutrition": {
+    "Białko": "4,6 g",
+    "Tłuszcze": "12,0 g",
+    "w tym kwasy nasycone": "8,8 g",
+    "Węglowodany": "24,3 g",
+    "w tym cukry": "10,7 g",
+    "Błonnik": "7,0 g",
+    "Sól": "1,28 g"
+   },
+   "allergens": "gorczyca",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372899",
+   "title": "Jogurt bałkański z płatkami migdałowymi i domową konfiturą z leśnych owoców",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-P-2.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "lekki jogurt typu greckiego, borówka, truskawki, czarna porzeczka, płatki migdałowe, erytrytol",
+   "nutrition": {
+    "Białko": "12,0 g",
+    "Tłuszcze": "9,7 g",
+    "w tym kwasy nasycone": "4,6 g",
+    "Węglowodany": "24,7 g",
+    "w tym cukry": "21,9 g",
+    "Błonnik": "4,0 g",
+    "Sól": "0,25 g"
+   },
+   "allergens": "mleko, orzechy",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372903",
+   "title": "Deser z jogurtu sojowego z bananem, gorzką czekoladą i prażonymi orzechami arachidowymi",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-P-3.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "roślinna sojowa alternatywa jogurtu, banan, gorzka czekolada, orzechy arachidowe, syrop z agawy",
+   "nutrition": {
+    "Białko": "11,6 g",
+    "Tłuszcze": "13,1 g",
+    "w tym kwasy nasycone": "4,0 g",
+    "Węglowodany": "20,6 g",
+    "w tym cukry": "18,6 g",
+    "Błonnik": "4,0 g",
+    "Sól": "0,46 g"
+   },
+   "allergens": "orzeszki ziemne, soja",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372907",
+   "title": "Flaczki z boczniaków",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/002/054/2_s_1762159654.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "bulion warzywny, boczniaki, marchew, pietruszka, cebula, koncentrat pomidorowy, olej rzepakowy, natka pietruszki, czosnek, imbir, przyprawy",
+   "nutrition": {
+    "Białko": "8,9 g",
+    "Tłuszcze": "13,0 g",
+    "w tym kwasy nasycone": "1,2 g",
+    "Węglowodany": "16,8 g",
+    "w tym cukry": "12,3 g",
+    "Błonnik": "8,3 g",
+    "Sól": "1,10 g"
+   },
+   "allergens": "seler",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372944",
+   "title": "Sałatka cezar z jajkiem, krewetkami, ziołowymi grzankami, czerwoną cebulą i płatkami Grana Padano",
+   "kcal": 500,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/003/647/2_s_1_1778508632.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "krewetki, jaja kurze gotowane, pieczywo tostowe, mieszanka sałat, cebula czerwona, Grana Padano DOP, majonez, jogurt naturalny, musztarda, sok cytrynowy NFC, sos worcestershire, ser twardy dojrzewający, oliwa z oliwek, natka pietruszki, czosnek, papryka chili, przyprawy",
+   "nutrition": {
+    "Białko": "47,6 g",
+    "Tłuszcze": "24,5 g",
+    "w tym kwasy nasycone": "7,8 g",
+    "Węglowodany": "20,4 g",
+    "w tym cukry": "6,8 g",
+    "Błonnik": "2,2 g",
+    "Sól": "4,45 g"
+   },
+   "allergens": "zboża zawierające gluten, skorupiaki, jaja, ryby, soja, mleko, gorczyca",
+   "attributes": [
+    {
+     "id": "6",
+     "code": "RY",
+     "name": "z rybą",
+     "nameEn": "Contains fish",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/345_atrybut-6_3ff7a0dc.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372924",
+   "title": "Naleśniki z farszem pieczarkowym z porem, mozzarellą, natką pietruszki i sosem pomidorowym",
+   "kcal": 500,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-K-1.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "pieczarka, pulpa pomidorowa, mleko UHT 0,5%, mąka pszenna, por, ser mozzarella, masa jajowa pasteryzowana, cebula, natka pietruszki, olej rzepakowy, czosnek, bazylia, cukier, przyprawy",
+   "nutrition": {
+    "Białko": "32,5 g",
+    "Tłuszcze": "20,2 g",
+    "w tym kwasy nasycone": "9,0 g",
+    "Węglowodany": "50,7 g",
+    "w tym cukry": "13,0 g",
+    "Błonnik": "7,2 g",
+    "Sól": "1,70 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, mleko",
+   "attributes": [
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372929",
+   "title": "Pełnoziarniste penne ze szpinakiem, pieczarkami i suszonymi pomidorami",
+   "kcal": 500,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-K-3.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "pieczarka, szpinak, pełnoziarnisty makaron penne, śmietanka UHT 18%, bulion warzywny, cebula, suszone pomidory, ser twardy dojrzewający, olej rzepakowy, natka pietruszki, czosnek, przyprawy",
+   "nutrition": {
+    "Białko": "22,7 g",
+    "Tłuszcze": "19,0 g",
+    "w tym kwasy nasycone": "7,6 g",
+    "Węglowodany": "63,2 g",
+    "w tym cukry": "10,4 g",
+    "Błonnik": "12,5 g",
+    "Sól": "2,55 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, mleko, seler, dwutlenek siarki i siarczyny",
+   "attributes": [
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372934",
+   "title": "Harissa bowl z pieczonym kalafiorem, cukinią, czarną soczewicą, pomidorkami, szpinakiem, roślinnymi filecikami, granatem i dressingiem sezamowym",
+   "kcal": 500,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/004/133/2_s_1_1791374081.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "kalafior, cukinia, pomidorki koktajlowe, roślinna alternatywa kurczaka, soczewica czarna, szpinak, woda, granat, olej rzepakowy, sos sojowy bezglutenowy, pasta harissa, olej sezamowy, czosnek, sok cytrynowy NFC, musztarda, tahini, przyprawy",
+   "nutrition": {
+    "Białko": "35,5 g",
+    "Tłuszcze": "23,2 g",
+    "w tym kwasy nasycone": "2,4 g",
+    "Węglowodany": "27,0 g",
+    "w tym cukry": "14,6 g",
+    "Błonnik": "19,3 g",
+    "Sól": "2,50 g"
+   },
+   "allergens": "soja, gorczyca, nasiona sezamu",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "372939",
+   "title": "Fasolka po bretońsku z drobiową kiełbasą, bułeczki z ziarnami",
+   "kcal": 500,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-K-4.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "bułeczka z ziarnami, pomidory krojone, koncentrat pomidorowy, fasola biała, kiełbasa z piersi kurczaka, cebula, czosnek, olej rzepakowy, mąka pszenna, przyprawy",
+   "nutrition": {
+    "Białko": "26,9 g",
+    "Tłuszcze": "19,5 g",
+    "w tym kwasy nasycone": "2,4 g",
+    "Węglowodany": "74,7 g",
+    "w tym cukry": "17,1 g",
+    "Błonnik": "13,9 g",
+    "Sól": "3,09 g"
+   },
+   "allergens": "zboża zawierające gluten, soja",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "15",
+     "code": "MW",
+     "name": "zawiera mięso wieprzowe",
+     "nameEn": "Contains pork",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/347_atrybut-15_cf33c6b8.png"
+    }
+   ]
+  },
+  {
+   "id": "372955",
+   "title": "Czekoladowe ciasto z kaszy manny na spodzie owsianym, cząstki owoców",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-D-3.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "napój sojowy, owoce, płatki owsiane górskie, kasza manna, margaryna roślinna, pasta arachidowa, cukier, kakao, gorzka czekolada",
+   "nutrition": {
+    "Białko": "7,3 g",
+    "Tłuszcze": "11,9 g",
+    "w tym kwasy nasycone": "4,2 g",
+    "Węglowodany": "25,2 g",
+    "w tym cukry": "9,8 g",
+    "Błonnik": "3,3 g",
+    "Sól": "0,14 g"
+   },
+   "allergens": "zboża zawierające gluten, orzeszki ziemne, soja",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372951",
+   "title": "Omlet owsiano-bananowy z owocami",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-D-1.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "masa jajowa pasteryzowana, banan, owoce, płatki owsiane, olej rzepakowy, cukier, przyprawy",
+   "nutrition": {
+    "Białko": "9,1 g",
+    "Tłuszcze": "10,7 g",
+    "w tym kwasy nasycone": "2,4 g",
+    "Węglowodany": "27,1 g",
+    "w tym cukry": "18,3 g",
+    "Błonnik": "2,3 g",
+    "Sól": "0,32 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "372953",
+   "title": "Orientalna sałatka z makaronem sojowym, mango, tofu, ogórkiem, marchewką, dymką, orzechami nerkowca i dressingiem orzechowym",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/ŚR5-D-2.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "tofu naturalne, makaron vermicelli, ogórek, marchew, mango, sos sojowy bezglutenowy, orzechy nerkowca, pasta arachidowa, sok z limonki NFC, syrop z agawy, ocet jabłkowy, olej sezamowy, musztarda, dymka, przyprawy",
+   "nutrition": {
+    "Białko": "7,0 g",
+    "Tłuszcze": "10,5 g",
+    "w tym kwasy nasycone": "1,7 g",
+    "Węglowodany": "24,2 g",
+    "w tym cukry": "6,3 g",
+    "Błonnik": "2,4 g",
+    "Sól": "1,52 g"
+   },
+   "allergens": "orzeszki ziemne, soja, orzechy, gorczyca, nasiona sezamu, dwutlenek siarki i siarczyny",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "373422",
+   "title": "Twarożek z rzodkiewką i koperkiem, plasterki szynki z indyka, oliwki faszerowane migdałami, chrupkie pieczywo pełnoziarniste",
+   "kcal": 540,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "twaróg półtłusty, szynka z indyka, oliwki faszerowane migdałami, pieczywo chrupkie żytnie, rzodkiewka, śmietana 18%, koperek, przyprawy",
+   "nutrition": {
+    "Białko": "48,2 g",
+    "Tłuszcze": "23,8 g",
+    "w tym kwasy nasycone": "7,8 g",
+    "Węglowodany": "26,0 g",
+    "w tym cukry": "6,6 g",
+    "Błonnik": "10,8 g",
+    "Sól": "4,11 g"
+   },
+   "allergens": "zboża zawierające gluten, mleko, orzechy, nasiona sezamu",
+   "attributes": [
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373412",
+   "title": "Pasztet z czerwonej soczewicy, plasterki sera mimolette, cząstki ogórka kiszonego, pieczywo żytnie",
+   "kcal": 540,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "ogórek kiszony, chleb żytni, soczewica czerwona, ser mimolette, batat, marchew, cebula, masa jajowa pasteryzowana, sałata karbowana, pasta arachidowa, czosnek, olej rzepakowy, sezam czarny, przyprawy",
+   "nutrition": {
+    "Białko": "30,5 g",
+    "Tłuszcze": "19,3 g",
+    "w tym kwasy nasycone": "9,4 g",
+    "Węglowodany": "51,4 g",
+    "w tym cukry": "7,8 g",
+    "Błonnik": "14,6 g",
+    "Sól": "3,09 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, orzeszki ziemne, mleko, gorczyca, nasiona sezamu",
+   "attributes": [
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373417",
+   "title": "Wegański piernik pomidorowy z sojowym jogurtem brzoskwiniowym, ekspandowanym amarantusem, migdałami i jagodami goji",
+   "kcal": 540,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "roślinna sojowa alternatywa jogurtu, brzoskwinia konserwowa, mąka pszenna, banan, pulpa pomidorowa, migdał blanszowany, amarantus ekspandowany, kakao, jagody goji, gorzka czekolada, olej rzepakowy, cukier, sok cytrynowy NFC, soda oczyszczona, proszek do pieczenia, przyprawy",
+   "nutrition": {
+    "Białko": "19,7 g",
+    "Tłuszcze": "18,2 g",
+    "w tym kwasy nasycone": "3,2 g",
+    "Węglowodany": "73,6 g",
+    "w tym cukry": "29,0 g",
+    "Błonnik": "7,8 g",
+    "Sól": "0,52 g"
+   },
+   "allergens": "zboża zawierające gluten, soja, orzechy",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "373427",
+   "title": "Pieczona owsianka z porzeczkami, jogurtem sojowym, frużeliną wiśniową i orzechami pekan",
+   "kcal": 540,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "wiśnie, roślinna sojowa alternatywa jogurtu, napój migdałowy, płatki owsiane bezglutenowe, banan, czerwona porzeczka, orzechy pekan, cukier wanilinowy, siemię lniane, płatki migdałowe, cukier żelujący, soda oczyszczona, przyprawy",
+   "nutrition": {
+    "Białko": "17,5 g",
+    "Tłuszcze": "19,0 g",
+    "w tym kwasy nasycone": "2,4 g",
+    "Węglowodany": "75,4 g",
+    "w tym cukry": "42,5 g",
+    "Błonnik": "11,0 g",
+    "Sól": "0,51 g"
+   },
+   "allergens": "soja, orzechy",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "373432",
+   "title": "Pasta jajeczna, cząstki sera brie, słupki warzyw, chrupkie pieczywo pełnoziarniste",
+   "kcal": 540,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "jaja kurze gotowane, kalarepa, marchew, ser brie, pieczywo chrupkie żytnie, majonez, jogurt naturalny",
+   "nutrition": {
+    "Białko": "31,1 g",
+    "Tłuszcze": "34,0 g",
+    "w tym kwasy nasycone": "14,6 g",
+    "Węglowodany": "32,7 g",
+    "w tym cukry": "7,4 g",
+    "Błonnik": "10,0 g",
+    "Sól": "1,80 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, mleko, gorczyca",
+   "attributes": [
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373441",
+   "title": "Pudding ryżowy z pistacjami i musem malinowym",
+   "kcal": 380,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "mleko UHT 0,5%, maliny, ryż długoziarnisty, cukier, pistacje, masło",
+   "nutrition": {
+    "Białko": "15,2 g",
+    "Tłuszcze": "9,0 g",
+    "w tym kwasy nasycone": "3,7 g",
+    "Węglowodany": "52,3 g",
+    "w tym cukry": "29,7 g",
+    "Błonnik": "4,3 g",
+    "Sól": "0,33 g"
+   },
+   "allergens": "mleko, orzechy",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "373445",
+   "title": "Koktajl śliwkowy z cynamonem i nasionami chia",
+   "kcal": 380,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/SB5-2Ś-3.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "jogurt naturalny, śliwka, nasiona chia, syrop z agawy, przyprawy",
+   "nutrition": {
+    "Białko": "13,4 g",
+    "Tłuszcze": "11,2 g",
+    "w tym kwasy nasycone": "6,2 g",
+    "Węglowodany": "53,1 g",
+    "w tym cukry": "38,4 g",
+    "Błonnik": "2,1 g",
+    "Sól": "0,32 g"
+   },
+   "allergens": "mleko",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "373449",
+   "title": "Bezglutenowe łazanki z kapustą i grzybami",
+   "kcal": 380,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "kapusta kiszona, makaron kukurydziany (bezglutenowy), marchew, podgrzybek, cebula, olej rzepakowy, grzyby suszone, przyprawy",
+   "nutrition": {
+    "Białko": "9,4 g",
+    "Tłuszcze": "10,2 g",
+    "w tym kwasy nasycone": "0,8 g",
+    "Węglowodany": "54,6 g",
+    "w tym cukry": "4,7 g",
+    "Błonnik": "9,2 g",
+    "Sól": "1,36 g"
+   },
+   "allergens": "",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "373453",
+   "title": "Zapiekanka z batatów i soczewicy z beszamelem z kalafiora",
+   "kcal": 380,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/CZW5-2Ś-4.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "batat, pulpa pomidorowa, kalafior, marchew, soczewica zielona, cebula, tofu naturalne, napój sojowy, pietruszka, czosnek, olej rzepakowy, płatki drożdżowe, przyprawy",
+   "nutrition": {
+    "Białko": "18,9 g",
+    "Tłuszcze": "5,0 g",
+    "w tym kwasy nasycone": "0,6 g",
+    "Węglowodany": "50,6 g",
+    "w tym cukry": "14,8 g",
+    "Błonnik": "12,2 g",
+    "Sól": "4,30 g"
+   },
+   "allergens": "soja",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373457",
+   "title": "Malinowy skyrnik na zimno",
+   "kcal": 380,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "skyr naturalny, woda, mleko UHT 0,5%, maliny, galaretka malinowa, żelatyna wieprzowa, cukier puder, cukier wanilinowy, przyprawy",
+   "nutrition": {
+    "Białko": "41,1 g",
+    "Tłuszcze": "0,8 g",
+    "w tym kwasy nasycone": "0,4 g",
+    "Węglowodany": "47,5 g",
+    "w tym cukry": "47,5 g",
+    "Błonnik": "1,1 g",
+    "Sól": "0,32 g"
+   },
+   "allergens": "mleko",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    },
+    {
+     "id": "19",
+     "code": "ZP",
+     "name": "zawiera żelatynę wieprzową",
+     "nameEn": "Contains pork gelatine",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/351_atrybut-19_a81b393c.png"
+    }
+   ]
+  },
+  {
+   "id": "373465",
+   "title": "Gulasz wołowy z papryką, pieczarkami i ogórkiem kiszonym, kasza gryczana z czarną soczewicą i płatkami suszonych pomidorów",
+   "kcal": 600,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "pomidory krojone, udziec wołowy, kasza gryczana prażona, pieczarka, ogórek kiszony, papryka czerwona, papryka żółta, cebula, koncentrat pomidorowy, soczewica czarna, olej rzepakowy, natka pietruszki, czosnek, płatki suszonych pomidorów, przyprawy",
+   "nutrition": {
+    "Białko": "44,8 g",
+    "Tłuszcze": "13,6 g",
+    "w tym kwasy nasycone": "2,8 g",
+    "Węglowodany": "64,5 g",
+    "w tym cukry": "14,0 g",
+    "Błonnik": "14,0 g",
+    "Sól": "2,18 g"
+   },
+   "allergens": "gorczyca",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373469",
+   "title": "Kotleciki z ciecierzycy w sosie pomidorowo-koperkowym, kasza pęczak z zielonym groszkiem, surówka z kapusty i pora",
+   "kcal": 600,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "ciecierzyca konserwowa, biała kapusta, pulpa pomidorowa, zielony groszek, cebula, kasza pęczak, marchew, jabłko, roślinna alternatywa śmietany, komosa ryżowa, suszone pomidory, por, majonez wegański, pestki słonecznika łuskane, natka pietruszki, koperek, czosnek",
+   "nutrition": {
+    "Białko": "25,4 g",
+    "Tłuszcze": "15,1 g",
+    "w tym kwasy nasycone": "2,5 g",
+    "Węglowodany": "81,0 g",
+    "w tym cukry": "18,0 g",
+    "Błonnik": "21,9 g",
+    "Sól": "2,26 g"
+   },
+   "allergens": "zboża zawierające gluten, gorczyca, dwutlenek siarki i siarczyny",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "373473",
+   "title": "Schab w sosie śliwkowym z purée ziemniaczanym i marchewką paryską z tymiankiem",
+   "kcal": 600,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "ziemniaki, schab wieprzowy, marchew, bulion warzywny, cebula, śliwka suszona, śmietanka UHT 18%, mleko UHT 0,5%, masło, sos sojowy bezglutenowy, koperek, czosnek, skrobia ziemniaczana, przyprawy",
+   "nutrition": {
+    "Białko": "49,1 g",
+    "Tłuszcze": "15,3 g",
+    "w tym kwasy nasycone": "7,5 g",
+    "Węglowodany": "68,3 g",
+    "w tym cukry": "33,9 g",
+    "Błonnik": "11,7 g",
+    "Sól": "4,61 g"
+   },
+   "allergens": "soja, mleko",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "15",
+     "code": "MW",
+     "name": "zawiera mięso wieprzowe",
+     "nameEn": "Contains pork",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/347_atrybut-15_cf33c6b8.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373477",
+   "title": "Indyk teriyaki z ryżem czarnym i brązowym oraz blanszowaną fasolką szparagową z prażonymi orzechami arachidowymi",
+   "kcal": 600,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/SB5-O-4.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "filet z piersi indyka, fasola szparagowa zielona, ryż brązowy, sos sojowy ciemny, ryż czarny, orzechy arachidowe, ocet ryżowy, syrop z agawy, sezam, olej sezamowy, mąka pszenna pełnoziarnista (typ 2000), czosnek, imbir",
+   "nutrition": {
+    "Białko": "53,5 g",
+    "Tłuszcze": "17,4 g",
+    "w tym kwasy nasycone": "2,9 g",
+    "Węglowodany": "55,3 g",
+    "w tym cukry": "9,8 g",
+    "Błonnik": "7,0 g",
+    "Sól": "4,29 g"
+   },
+   "allergens": "zboża zawierające gluten, orzeszki ziemne, soja, nasiona sezamu, dwutlenek siarki i siarczyny",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373481",
+   "title": "Makaron bucatini z mielonym tofu w sosie pomidorowym",
+   "kcal": 600,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "pulpa pomidorowa, makaron bucatini, tofu naturalne, tofu wędzone, cebula, olej rzepakowy, sos sojowy jasny, bazylia, płatki drożdżowe, natka pietruszki, czosnek, przyprawy",
+   "nutrition": {
+    "Białko": "32,1 g",
+    "Tłuszcze": "20,1 g",
+    "w tym kwasy nasycone": "2,4 g",
+    "Węglowodany": "69,5 g",
+    "w tym cukry": "12,1 g",
+    "Błonnik": "5,6 g",
+    "Sól": "1,83 g"
+   },
+   "allergens": "zboża zawierające gluten, soja",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373493",
+   "title": "Zupa grzybowa z łazankami",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "bulion warzywny, podgrzybek, łazanki, cebula, śmietanka UHT 18%, masło, natka pietruszki, grzyby suszone, przyprawy",
+   "nutrition": {
+    "Białko": "10,9 g",
+    "Tłuszcze": "8,0 g",
+    "w tym kwasy nasycone": "4,5 g",
+    "Węglowodany": "24,5 g",
+    "w tym cukry": "4,5 g",
+    "Błonnik": "7,6 g",
+    "Sól": "2,53 g"
+   },
+   "allergens": "zboża zawierające gluten, mleko",
+   "attributes": [
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "373489",
+   "title": "Krem z dyni z kurkumą i imbirem",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "bulion warzywny, dynia, ziemniaki, cebula, roślinna alternatywa śmietany, imbir, czosnek, olej rzepakowy, oliwa z oliwek, kurkuma",
+   "nutrition": {
+    "Białko": "5,0 g",
+    "Tłuszcze": "9,3 g",
+    "w tym kwasy nasycone": "2,6 g",
+    "Węglowodany": "25,0 g",
+    "w tym cukry": "12,1 g",
+    "Błonnik": "7,3 g",
+    "Sól": "1,68 g"
+   },
+   "allergens": "",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "373497",
+   "title": "Truskawkowy jogurt sojowy z granolą orzechową",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/000/703/2_s_1757927862.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "roślinna sojowa alternatywa jogurtu, truskawki, granola orzechowa, cukier",
+   "nutrition": {
+    "Białko": "12,6 g",
+    "Tłuszcze": "8,6 g",
+    "w tym kwasy nasycone": "1,5 g",
+    "Węglowodany": "26,7 g",
+    "w tym cukry": "10,6 g",
+    "Błonnik": "8,7 g",
+    "Sól": "0,62 g"
+   },
+   "allergens": "zboża zawierające gluten, soja, orzechy",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373501",
+   "title": "Cytrynowo-kokosowe oponki twarogowe",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/PT5-P-2.webp",
+   "rating": "",
+   "tags": [],
+   "ingredients": "twaróg do wypieków, białko jaja kurzego, żółtko jaja kurzego, erytrytol, wiórki kokosowe, sok z cytryny, błonnik, mąka pszenna pełnoziarnista (typ 2000), skórka z cytryny, proszek do pieczenia, przyprawy",
+   "nutrition": {
+    "Białko": "16,9 g",
+    "Tłuszcze": "16,5 g",
+    "w tym kwasy nasycone": "10,7 g",
+    "Węglowodany": "7,8 g",
+    "w tym cukry": "5,9 g",
+    "Błonnik": "2,7 g",
+    "Sól": "0,25 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, mleko",
+   "attributes": [
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373505",
+   "title": "Sernik z mascarpone i prażonymi płatkami migdałowymi",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "twaróg do wypieków, żółtko jaja kurzego, mascarpone, białko jaja kurzego, erytrytol, sok z cytryny, płatki migdałowe, bezglutenowy proszek do pieczenia, przyprawy",
+   "nutrition": {
+    "Białko": "16,5 g",
+    "Tłuszcze": "19,8 g",
+    "w tym kwasy nasycone": "10,4 g",
+    "Węglowodany": "6,6 g",
+    "w tym cukry": "5,5 g",
+    "Błonnik": "0,4 g",
+    "Sól": "0,21 g"
+   },
+   "allergens": "jaja, mleko, orzechy",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "14",
+     "code": "LC",
+     "name": "niskowęglowodanowy",
+     "nameEn": "Low-carb",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/346_atrybut-14_c21710b4.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373514",
+   "title": "Pełnoziarniste spaghetti bolognese",
+   "kcal": 500,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "szynka wieprzowa, pulpa pomidorowa, pełnoziarnisty makaron spaghetti, cebula, marchew, pomidory krojone, koncentrat pomidorowy, seler naciowy, czosnek, olej rzepakowy, przyprawy",
+   "nutrition": {
+    "Białko": "43,3 g",
+    "Tłuszcze": "11,3 g",
+    "w tym kwasy nasycone": "3,3 g",
+    "Węglowodany": "60,2 g",
+    "w tym cukry": "14,1 g",
+    "Błonnik": "9,8 g",
+    "Sól": "0,97 g"
+   },
+   "allergens": "zboża zawierające gluten, seler",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "15",
+     "code": "MW",
+     "name": "zawiera mięso wieprzowe",
+     "nameEn": "Contains pork",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/347_atrybut-15_cf33c6b8.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373519",
+   "title": "Pełnoziarniste naleśniki z kapustą i pieczarkami",
+   "kcal": 500,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "kapusta kiszona, pieczarka, mleko UHT 0,5%, mąka pszenna pełnoziarnista (typ 2000), biała kapusta, masa jajowa pasteryzowana, cebula, olej rzepakowy, czosnek",
+   "nutrition": {
+    "Białko": "27,1 g",
+    "Tłuszcze": "11,8 g",
+    "w tym kwasy nasycone": "2,8 g",
+    "Węglowodany": "72,6 g",
+    "w tym cukry": "9,4 g",
+    "Błonnik": "14,4 g",
+    "Sól": "1,21 g"
+   },
+   "allergens": "zboża zawierające gluten, jaja, mleko",
+   "attributes": [
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373524",
+   "title": "Leczo z kolorową papryką, cukinią, pieczarkami i kaszą bulgur z natką pietruszki",
+   "kcal": 500,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "papryka czerwona, cukinia, pomidory krojone, pieczarka, kasza bulgur, papryka zielona, papryka żółta, cebula, koncentrat pomidorowy, olej rzepakowy, natka pietruszki, czosnek, przyprawy",
+   "nutrition": {
+    "Białko": "21,6 g",
+    "Tłuszcze": "8,6 g",
+    "w tym kwasy nasycone": "1,0 g",
+    "Węglowodany": "74,1 g",
+    "w tym cukry": "24,6 g",
+    "Błonnik": "26,0 g",
+    "Sól": "1,00 g"
+   },
+   "allergens": "zboża zawierające gluten",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "373529",
+   "title": "Plasterki pieczonej szynki z sałatką jarzynową i chrupkim pieczywem kukurydziano-ryżowym",
+   "kcal": 500,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "szynka pieczona, marchew, kukurydza konserwowa, groszek konserwowy, ogórek kiszony, pieczywo kukurydziano-ryżowe, pietruszka, seler, jabłko, majonez wegański, musztarda, natka pietruszki, przyprawy",
+   "nutrition": {
+    "Białko": "29,0 g",
+    "Tłuszcze": "25,9 g",
+    "w tym kwasy nasycone": "6,1 g",
+    "Węglowodany": "49,9 g",
+    "w tym cukry": "11,4 g",
+    "Błonnik": "9,4 g",
+    "Sól": "4,76 g"
+   },
+   "allergens": "seler, gorczyca",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "15",
+     "code": "MW",
+     "name": "zawiera mięso wieprzowe",
+     "nameEn": "Contains pork",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/347_atrybut-15_cf33c6b8.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373534",
+   "title": "Ryż z warzywami i kurczakiem po chińsku",
+   "kcal": 500,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "filet z piersi kurczaka, mieszanka chińska, ryż długoziarnisty, kapusta pekińska, masa jajowa pasteryzowana, bulion warzywny, sos sojowy bezglutenowy, olej rzepakowy, grzyby Mun suszone, skrobia ziemniaczana, ocet ryżowy, cukier, przyprawy",
+   "nutrition": {
+    "Białko": "39,4 g",
+    "Tłuszcze": "7,6 g",
+    "w tym kwasy nasycone": "1,5 g",
+    "Węglowodany": "65,4 g",
+    "w tym cukry": "5,6 g",
+    "Błonnik": "3,0 g",
+    "Sól": "1,58 g"
+   },
+   "allergens": "jaja, soja, dwutlenek siarki i siarczyny",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "12",
+     "code": "HP",
+     "name": "wysokobiałkowy",
+     "nameEn": "High-protein",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+    }
+   ]
+  },
+  {
+   "id": "373541",
+   "title": "Korzenny chlebek bananowy z gruszką i orzechami włoskimi",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "gruszka, mąka pszenna, banan, napój sojowy, orzechy włoskie, cukier, olej rzepakowy, siemię lniane, proszek do pieczenia, sok z cytryny, przyprawy",
+   "nutrition": {
+    "Białko": "5,8 g",
+    "Tłuszcze": "8,2 g",
+    "w tym kwasy nasycone": "0,8 g",
+    "Węglowodany": "37,0 g",
+    "w tym cukry": "13,8 g",
+    "Błonnik": "2,4 g",
+    "Sól": "0,03 g"
+   },
+   "allergens": "zboża zawierające gluten, soja, orzechy",
+   "attributes": [
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "5",
+     "code": "VG",
+     "name": "wegański",
+     "nameEn": "Vegan",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/343_atrybut-5_29c05bbc.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "373543",
+   "title": "Kakaowy jogurt grecki z pistacjami i korzennym musem gruszkowym",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "jogurt typu greckiego, gruszka, pistacje, kakao, syrop z agawy, erytrytol, przyprawy",
+   "nutrition": {
+    "Białko": "5,5 g",
+    "Tłuszcze": "14,7 g",
+    "w tym kwasy nasycone": "6,5 g",
+    "Węglowodany": "17,7 g",
+    "w tym cukry": "15,2 g",
+    "Błonnik": "2,2 g",
+    "Sól": "0,16 g"
+   },
+   "allergens": "mleko, orzechy",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "7",
+     "code": "IG",
+     "name": "niski IG",
+     "nameEn": "Low GI",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/342_atrybut-7_0891bdb9.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "11",
+     "code": "BM",
+     "name": "bez mięsa",
+     "nameEn": "Meat-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+    }
+   ]
+  },
+  {
+   "id": "373545",
+   "title": "Śledź pod pierzynką",
+   "kcal": 240,
+   "kcalApprox": true,
+   "imageSrc": "",
+   "rating": "",
+   "tags": [],
+   "ingredients": "śledź filet, ziemniaki, burak, marchew, majonez wegański, cebula, koperek, natka pietruszki, przyprawy",
+   "nutrition": {
+    "Białko": "12,0 g",
+    "Tłuszcze": "16,9 g",
+    "w tym kwasy nasycone": "2,2 g",
+    "Węglowodany": "12,0 g",
+    "w tym cukry": "5,2 g",
+    "Błonnik": "2,4 g",
+    "Sól": "7,85 g"
+   },
+   "allergens": "ryby, gorczyca",
+   "attributes": [
+    {
+     "id": "8",
+     "code": "BG",
+     "name": "bez glutenu",
+     "nameEn": "Gluten-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+    },
+    {
+     "id": "9",
+     "code": "BL",
+     "name": "bez laktozy",
+     "nameEn": "Lactose-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+    },
+    {
+     "id": "10",
+     "code": "BN",
+     "name": "bez nabiału",
+     "nameEn": "Dairy-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/341_atrybut-10_95b33308.png"
+    },
+    {
+     "id": "4",
+     "code": "BJ",
+     "name": "bez jaj",
+     "nameEn": "Egg-free",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+    },
+    {
+     "id": "6",
+     "code": "RY",
+     "name": "z rybą",
+     "nameEn": "Contains fish",
+     "iconUrl": "https://cdn.wygodnadieta.pl/web/005/345_atrybut-6_3ff7a0dc.png"
+    }
+   ]
+  }
+ ],
+ "todayIso": "2026-12-20",
+ "days": [
+  {
+   "iso": "2026-12-20",
+   "num": 20,
+   "weekday": "ndz",
+   "month": "Gru",
+   "dateLabel": "Niedziela 20.12.2026",
+   "hasOrder": true,
+   "available": true,
+   "availableInMs": null,
+   "selection": {
+    "1": "372214",
+    "3": "372245",
+    "4": "372261",
+    "5": "372305",
+    "6": "372323",
+    "8": "372350"
+   },
+   "options": {
+    "1": [
+     "372214"
+    ],
+    "3": [
+     "372245"
+    ],
+    "4": [
+     "372261"
+    ],
+    "5": [
+     "372305"
+    ],
+    "6": [
+     "372323"
+    ],
+    "8": [
+     "372350"
+    ]
+   },
+   "chosenMeals": [],
+   "locked": true,
+   "selectionClosesAt": "2026-12-17 16:00"
+  },
+  {
+   "iso": "2026-12-22",
+   "num": 22,
+   "weekday": "wt",
+   "month": "Gru",
+   "dateLabel": "Wtorek 22.12.2026",
+   "hasOrder": true,
+   "available": true,
+   "availableInMs": null,
+   "selection": {
+    "1": "372610",
+    "3": "372655",
+    "4": "372663",
+    "5": "372703",
+    "6": "372732",
+    "8": "372743"
+   },
+   "options": {
+    "1": [
+     "372610"
+    ],
+    "3": [
+     "372655"
+    ],
+    "4": [
+     "372663"
+    ],
+    "5": [
+     "372703"
+    ],
+    "6": [
+     "372732"
+    ],
+    "8": [
+     "372743"
+    ]
+   },
+   "chosenMeals": [],
+   "locked": true,
+   "selectionClosesAt": "2026-12-19 16:00"
+  },
+  {
+   "iso": "2026-12-23",
+   "num": 23,
+   "weekday": "śr",
+   "month": "Gru",
+   "dateLabel": "Środa 23.12.2026",
+   "hasOrder": true,
+   "available": true,
+   "availableInMs": null,
+   "selection": {
+    "1": "372808",
+    "3": "372847",
+    "4": "372887",
+    "5": "372911",
+    "6": "372944",
+    "8": "372955"
+   },
+   "options": {
+    "1": [
+     "372803",
+     "372808",
+     "372813",
+     "372818",
+     "372823"
+    ],
+    "3": [
+     "372847",
+     "372851",
+     "372855",
+     "372859",
+     "372863"
+    ],
+    "4": [
+     "372871",
+     "372875",
+     "372879",
+     "372883",
+     "372887"
+    ],
+    "5": [
+     "372895",
+     "372899",
+     "372903",
+     "372907",
+     "372911"
+    ],
+    "6": [
+     "372924",
+     "372929",
+     "372934",
+     "372939",
+     "372944"
+    ],
+    "8": [
+     "372951",
+     "372953",
+     "372955"
+    ]
+   },
+   "chosenMeals": [
+    "1"
+   ],
+   "locked": false,
+   "selectionClosesAt": "2026-12-21 16:00"
+  },
+  {
+   "iso": "2026-12-26",
+   "num": 26,
+   "weekday": "sob",
+   "month": "Gru",
+   "dateLabel": "Sobota 26.12.2026",
+   "hasOrder": true,
+   "available": true,
+   "availableInMs": null,
+   "selection": {
+    "1": "373422",
+    "3": "373441",
+    "4": "373465",
+    "5": "373493",
+    "6": "373514",
+    "8": "373541"
+   },
+   "options": {
+    "1": [
+     "373412",
+     "373417",
+     "373422",
+     "373427",
+     "373432"
+    ],
+    "3": [
+     "373441",
+     "373445",
+     "373449",
+     "373453",
+     "373457"
+    ],
+    "4": [
+     "373465",
+     "373469",
+     "373473",
+     "373477",
+     "373481"
+    ],
+    "5": [
+     "373489",
+     "373493",
+     "373497",
+     "373501",
+     "373505"
+    ],
+    "6": [
+     "373514",
+     "373519",
+     "373524",
+     "373529",
+     "373534"
+    ],
+    "8": [
+     "373541",
+     "373543",
+     "373545"
+    ]
+   },
+   "chosenMeals": [],
+   "locked": false,
+   "selectionClosesAt": "2026-12-22 16:00"
+  },
+  {
+   "iso": "2027-01-01",
+   "num": 1,
+   "weekday": "pt",
+   "month": "Sty",
+   "dateLabel": "Piątek 01.01.2027",
+   "hasOrder": true,
+   "available": false,
+   "preparing": true,
+   "availableInMs": null,
+   "selection": {},
+   "options": {},
+   "chosenMeals": [],
+   "locked": true,
+   "selectionClosesAt": "2026-12-29 16:00"
+  }
+ ]
+}

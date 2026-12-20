@@ -2,18 +2,24 @@
 
 use crate::guard::{self, Method};
 use crate::models::*;
-use crate::parse;
-use chrono::NaiveDate;
+use crate::parse::{self, MenuDoc};
+use chrono::{NaiveDate, NaiveDateTime, Utc};
+use chrono_tz::Europe::Warsaw;
 use reqwest::cookie::{CookieStore, Jar};
-use reqwest::header::{HeaderValue, CONTENT_TYPE, LOCATION};
+use reqwest::header::{HeaderValue, CONTENT_TYPE};
+use serde_json::json;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use url::Url;
 
 pub const BASE: &str = "https://www.wygodnadieta.pl";
-const SESSION_COOKIE: &str = "wdsession";
-const UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) WygodnaReminder/0.1";
+const SESSION_COOKIE: &str = "wd_session";
+const PANEL: &str = "https://www.wygodnadieta.pl/pl/panel/moje-diety";
+/// Jak długo trzymamy w pamięci odpowiedź `/menu` (jedna odpowiedź zawiera wszystkie dni).
+const MENU_TTL: Duration = Duration::from_secs(45);
+const UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) WygodnaReminder/0.2";
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -29,6 +35,9 @@ pub enum Error {
     LoginFailed(String),
     #[error("serwer odrzucił operację: {0}")]
     Rejected(String),
+    /// Błąd zwrócony przez API panelu (kod i komunikat dla człowieka).
+    #[error("{message}")]
+    Api { status: u16, code: String, message: String },
     #[error("{0}")]
     Precondition(String),
     #[error("zapisy zablokowane po nieudanej weryfikacji: {0}")]
@@ -74,6 +83,12 @@ pub struct WdClient {
     move_token: Mutex<Option<MoveToken>>,
     writes_locked: Mutex<Option<String>>,
     logged_in: AtomicBool,
+    /// Ostatnio pobrana lista zamówień i dni - z niej wiemy, do której diety należy zamówienie.
+    page: Mutex<Option<OrdersPage>>,
+    /// (dieta, zamówienie) → ostatnia odpowiedź `/menu`.
+    menus: Mutex<HashMap<(String, String), (Instant, Arc<MenuDoc>)>>,
+    /// `p{id dania}` / `a{id atrybutu}` → adres obrazka na CDN.
+    images: Mutex<HashMap<String, String>>,
 }
 
 /// Największy obrazek, jaki zapisujemy lokalnie.
@@ -94,20 +109,18 @@ pub fn image_mime(bytes: &[u8]) -> Option<&'static str> {
     }
 }
 
-enum Resp {
-    Ok(String),
-    /// 3xx - z adresem przekierowania.
-    Redirect(String),
+fn now_local() -> NaiveDateTime {
+    Utc::now().with_timezone(&Warsaw).naive_local()
+}
+
+fn is_digits(s: &str) -> bool {
+    !s.is_empty() && s.len() <= 12 && s.chars().all(|c| c.is_ascii_digit())
 }
 
 impl WdClient {
     pub fn new() -> Self {
         let jar = Arc::new(Jar::default());
         let base = Url::parse(BASE).unwrap();
-        // Polityka cookies wymagana przez stronę (inaczej pokazuje baner).
-        for c in ["cookie-policy=2", "cookie-policy1=2", "cookie-policy2=2"] {
-            jar.add_cookie_str(&format!("{c}; Domain=www.wygodnadieta.pl; Path=/"), &base);
-        }
         let http = reqwest::Client::builder()
             .cookie_provider(jar.clone())
             .redirect(reqwest::redirect::Policy::none())
@@ -124,6 +137,9 @@ impl WdClient {
             move_token: Mutex::new(None),
             writes_locked: Mutex::new(None),
             logged_in: AtomicBool::new(false),
+            page: Mutex::new(None),
+            menus: Mutex::new(HashMap::new()),
+            images: Mutex::new(HashMap::new()),
         }
     }
 
@@ -149,9 +165,9 @@ impl WdClient {
     }
 
     pub fn restore_session_cookie(&self, value: &str) {
-        if !value.is_empty() && value.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == ',') {
+        if !value.is_empty() && value.len() <= 512 && value.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | ',' | '.')) {
             self.jar.add_cookie_str(
-                &format!("{SESSION_COOKIE}={value}; Domain=www.wygodnadieta.pl; Path=/; HttpOnly"),
+                &format!("{SESSION_COOKIE}={value}; Domain=www.wygodnadieta.pl; Path=/; Secure; HttpOnly"),
                 &self.base,
             );
         }
@@ -175,42 +191,62 @@ impl WdClient {
 
     // ---------- niskopoziomowe ----------
 
-    async fn send(&self, method: Method, path_and_query: &str, form: &[(&str, &str)], ajax: bool) -> Result<Resp> {
+    /// Jedno żądanie do API. Zwraca kod odpowiedzi i treść; nie interpretuje błędów.
+    async fn request(&self, method: Method, path_and_query: &str, body: Option<&serde_json::Value>) -> Result<(u16, String)> {
         let url = self.base.join(path_and_query).map_err(|e| Error::Precondition(e.to_string()))?;
-        let body = url::form_urlencoded::Serializer::new(String::new()).extend_pairs(form).finish();
-        guard::check(method, &url, &body)?;
+        let text = body.map(|b| b.to_string()).unwrap_or_default();
+        guard::check(method, &url, &text)?;
 
         let mut req = match method {
             Method::Get => self.http.get(url.clone()),
-            Method::Post => self
-                .http
-                .post(url.clone())
-                .header(CONTENT_TYPE, HeaderValue::from_static("application/x-www-form-urlencoded; charset=UTF-8"))
-                .body(body),
+            Method::Post => self.http.post(url.clone()),
+            Method::Put => self.http.put(url.clone()),
         };
-        req = req.header("Referer", format!("{BASE}/pl/konto/zamowienia"));
-        if ajax {
-            req = req
-                .header("X-Requested-With", "XMLHttpRequest")
-                .header("Accept", "application/json, text/javascript, */*; q=0.01");
+        if body.is_some() {
+            req = req.header(CONTENT_TYPE, HeaderValue::from_static("application/json")).body(text);
         }
+        req = req.header("Accept", "application/json").header("Origin", BASE).header("Referer", PANEL);
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_redirection() {
-            let loc = resp.headers().get(LOCATION).and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
-            return Ok(Resp::Redirect(loc));
+            return Err(Error::Rejected(format!("nieoczekiwane przekierowanie z {}", url.path())));
         }
-        if !status.is_success() {
-            return Err(Error::Rejected(format!("HTTP {status} dla {}", url.path())));
-        }
-        Ok(Resp::Ok(resp.text().await?))
+        Ok((status.as_u16(), resp.text().await?))
     }
 
-    /// Pobiera obrazek (zdjęcie dania, ikona atrybutu). Nie wymaga sesji.
-    async fn get_image(&self, path_and_query: &str) -> Result<Vec<u8>> {
-        let url = self.base.join(path_and_query).map_err(|e| Error::Precondition(e.to_string()))?;
+    fn api_error(status: u16, path: &str, body: &str) -> Error {
+        let e = parse::api_error(body);
+        let message = match (status, e.message.is_empty()) {
+            (429, _) => "Zbyt wiele zapytań do panelu - spróbuj za chwilę.".to_string(),
+            (_, false) => e.message,
+            _ => format!("serwer odpowiedział kodem {status} dla {}", path.split('?').next().unwrap_or(path)),
+        };
+        Error::Api { status, code: e.code, message }
+    }
+
+    /// Żądanie do API z automatycznym ponownym logowaniem, gdy sesja wygasła.
+    async fn api(&self, method: Method, path_and_query: &str, body: Option<&serde_json::Value>) -> Result<String> {
+        let (mut status, mut text) = self.request(method, path_and_query, body).await?;
+        if status == 401 {
+            self.logged_in.store(false, Ordering::Relaxed);
+            self.sign_in().await?;
+            (status, text) = self.request(method, path_and_query, body).await?;
+        }
+        match status {
+            200..=299 => {
+                self.logged_in.store(true, Ordering::Relaxed);
+                Ok(text)
+            }
+            401 => Err(Error::LoginFailed("panel nie przyjął sesji - zaloguj się ponownie".into())),
+            _ => Err(Self::api_error(status, path_and_query, &text)),
+        }
+    }
+
+    /// Pobiera obrazek z CDN (zdjęcie dania, ikona atrybutu). Nie wymaga sesji.
+    async fn get_image(&self, address: &str) -> Result<Vec<u8>> {
+        let url = Url::parse(address).map_err(|e| Error::Precondition(e.to_string()))?;
         guard::check(Method::Get, &url, "")?;
-        let resp = self.http.get(url.clone()).header("Referer", format!("{BASE}/pl/konto/zamowienia")).send().await?;
+        let resp = self.http.get(url.clone()).header("Referer", format!("{BASE}/")).send().await?;
         if !resp.status().is_success() {
             return Err(Error::Rejected(format!("HTTP {} dla {}", resp.status(), url.path())));
         }
@@ -221,148 +257,186 @@ impl WdClient {
         Ok(bytes.to_vec())
     }
 
-    /// Zdjęcie dania (`/menu_photo/{id}`).
-    pub async fn photo(&self, variant_id: &str, version: Option<&str>) -> Result<Vec<u8>> {
-        let digits = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
-        if !digits(variant_id) {
+    /// Zapamiętuje adres obrazka (`p{id}` - zdjęcie dania, `a{id}` - ikona atrybutu).
+    pub fn remember_image(&self, key: &str, address: &str) {
+        if !address.is_empty() {
+            self.images.lock().unwrap().insert(key.to_string(), address.to_string());
+        }
+    }
+
+    fn remember_images(&self, list: Vec<(String, String)>) {
+        self.images.lock().unwrap().extend(list);
+    }
+
+    async fn image_by_key(&self, key: &str) -> Result<Vec<u8>> {
+        let address = self.images.lock().unwrap().get(key).cloned();
+        match address {
+            Some(a) => self.get_image(&a).await,
+            None => Err(Error::Precondition("nieznany adres obrazka".into())),
+        }
+    }
+
+    /// Zdjęcie dania - adres pochodzi z ostatnio pobranego menu.
+    pub async fn photo(&self, variant_id: &str, _version: Option<&str>) -> Result<Vec<u8>> {
+        if !is_digits(variant_id) {
             return Err(Error::Precondition("niepoprawny identyfikator zdjęcia".into()));
         }
-        match version.filter(|v| digits(v)) {
-            Some(v) => self.get_image(&format!("/menu_photo/{variant_id}?v={v}")).await,
-            None => self.get_image(&format!("/menu_photo/{variant_id}")).await,
-        }
+        self.image_by_key(&format!("p{variant_id}")).await
     }
 
-    /// Ikona atrybutu dania (`/files/attributes/{id}.png`).
+    /// Ikona atrybutu dania.
     pub async fn attribute_icon(&self, id: u32) -> Result<Vec<u8>> {
-        self.get_image(&format!("/files/attributes/{id}.png")).await
-    }
-
-    fn is_login_redirect(loc: &str) -> bool {
-        loc.contains("autologin") || loc == "/" || loc.ends_with("wygodnadieta.pl/")
+        self.image_by_key(&format!("a{id}")).await
     }
 
     // ---------- sesja ----------
 
-    /// Loguje się zapisanym loginem/hasłem i weryfikuje, że panel jest dostępny.
-    pub async fn login(&self) -> Result<OrdersPage> {
+    /// Loguje się zapisanym e-mailem i hasłem (`POST /api/auth/login`).
+    async fn sign_in(&self) -> Result<()> {
         let _g = self.login_lock.lock().await;
         let creds = self.creds.lock().unwrap().clone().ok_or(Error::NoCredentials)?;
         if creds.login.trim().is_empty() || creds.password.is_empty() {
             return Err(Error::NoCredentials);
         }
-        let body = match self
-            .send(Method::Post, "/pl/popuplogin", &[("login", creds.login.trim()), ("pass", &creds.password)], true)
-            .await?
-        {
-            Resp::Ok(b) => b,
-            Resp::Redirect(l) => return Err(Error::LoginFailed(format!("nieoczekiwane przekierowanie: {l}"))),
-        };
-        let v: serde_json::Value = serde_json::from_str(&body).map_err(parse::ParseError::from)?;
-        let msg = v["data"].as_str().unwrap_or("").trim().to_string();
-        if !msg.is_empty() {
+        let body = json!({ "email": creds.login.trim(), "password": creds.password });
+        let (status, text) = self.request(Method::Post, "/api/auth/login", Some(&body)).await?;
+        if !(200..=299).contains(&status) {
             self.logged_in.store(false, Ordering::Relaxed);
-            let plain = regex::Regex::new(r"<[^>]+>").unwrap().replace_all(&msg, " ").to_string();
-            return Err(Error::LoginFailed(plain.split_whitespace().collect::<Vec<_>>().join(" ")));
+            let e = parse::api_error(&text);
+            return Err(Error::LoginFailed(match (status, e.message.is_empty()) {
+                (429, _) => "zbyt wiele prób logowania - spróbuj za kilka minut".to_string(),
+                (_, false) => e.message,
+                _ => format!("serwer odpowiedział kodem {status}"),
+            }));
         }
-        // Serwer potrafi zwrócić pusty komunikat także przy złych danych - weryfikujemy.
-        match self.send(Method::Get, "/pl/konto/zamowienia", &[], false).await? {
-            Resp::Ok(html) => {
-                self.logged_in.store(true, Ordering::Relaxed);
-                Ok(parse::orders_page(&html)?)
-            }
-            Resp::Redirect(_) => {
-                self.logged_in.store(false, Ordering::Relaxed);
-                Err(Error::LoginFailed("nieprawidłowy login lub hasło".into()))
-            }
+        if self.session_cookie().is_none() {
+            return Err(Error::LoginFailed("panel nie ustawił sesji po zalogowaniu".into()));
         }
+        self.logged_in.store(true, Ordering::Relaxed);
+        Ok(())
+    }
+
+    /// Loguje się zapisanym loginem/hasłem i weryfikuje, że panel jest dostępny.
+    pub async fn login(&self) -> Result<OrdersPage> {
+        self.sign_in().await?;
+        self.orders().await
     }
 
     /// Lista zamówień i dni; loguje ponownie, gdy sesja wygasła.
     pub async fn orders(&self) -> Result<OrdersPage> {
-        match self.send(Method::Get, "/pl/konto/zamowienia", &[], false).await? {
-            Resp::Ok(html) => {
-                self.logged_in.store(true, Ordering::Relaxed);
-                Ok(parse::orders_page(&html)?)
-            }
-            Resp::Redirect(loc) if Self::is_login_redirect(&loc) => {
-                self.logged_in.store(false, Ordering::Relaxed);
-                self.login().await
-            }
-            Resp::Redirect(loc) => Err(Error::Rejected(format!("nieoczekiwane przekierowanie: {loc}"))),
+        let diets = self.api(Method::Get, "/api/account/diets", None).await?;
+        let orders = self.api(Method::Get, "/api/account/orders", None).await?;
+        let page = parse::orders_page(&diets, &orders, now_local())?;
+        *self.page.lock().unwrap() = Some(page.clone());
+        Ok(page)
+    }
+
+    async fn known_page(&self) -> Result<OrdersPage> {
+        let cached = self.page.lock().unwrap().clone();
+        match cached {
+            Some(p) => Ok(p),
+            None => self.orders().await,
         }
     }
 
-    /// `/flexmenu/*` zwraca `success:false` zarówno bez sesji, jak i poza oknem -
-    /// więc przy `None` sprawdzamy sesję i próbujemy jeszcze raz.
-    async fn post_json_with_relogin(&self, path: &str, form: &[(&str, &str)]) -> Result<(String, bool)> {
-        let first = self.post_json(path, form).await?;
-        if json_success(&first) {
-            return Ok((first, true));
+    /// Dieta, do której należy zamówienie `pid`.
+    async fn diet_of(&self, pid: &str) -> Result<String> {
+        if !is_digits(pid) {
+            return Err(Error::Precondition("niepoprawny numer zamówienia".into()));
         }
-        if self.check_session().await? {
-            return Ok((first, false));
+        let find = |p: &OrdersPage| p.orders.iter().find(|o| o.order_id == pid).map(|o| o.designation_id.clone()).filter(|d| !d.is_empty());
+        if let Some(d) = find(&self.known_page().await?) {
+            return Ok(d);
         }
-        self.login().await?;
-        let second = self.post_json(path, form).await?;
-        let ok = json_success(&second);
-        Ok((second, ok))
-    }
-
-    async fn post_json(&self, path: &str, form: &[(&str, &str)]) -> Result<String> {
-        match self.send(Method::Post, path, form, true).await? {
-            Resp::Ok(b) => Ok(b),
-            Resp::Redirect(l) => Err(Error::Rejected(format!("nieoczekiwane przekierowanie: {l}"))),
-        }
-    }
-
-    /// `true` gdy sesja jest aktywna.
-    async fn check_session(&self) -> Result<bool> {
-        let ok = matches!(self.send(Method::Get, "/pl/konto/zamowienia", &[], false).await?, Resp::Ok(_));
-        self.logged_in.store(ok, Ordering::Relaxed);
-        Ok(ok)
+        find(&self.orders().await?).ok_or_else(|| Error::Precondition("nie znaleziono zamówienia".into()))
     }
 
     // ---------- odczyt ----------
 
-    pub async fn flex_options(&self) -> Result<FlexOptions> {
-        let (body, _) = self.post_json_with_relogin("/flexmenu/options", &[]).await?;
-        parse::flex_options(&body)?.ok_or_else(|| Error::Rejected("brak opcji wyboru menu".into()))
-    }
-
-    /// `None` = brak menu dla tego dnia (poza oknem wyboru).
-    pub async fn day_menu(&self, date: NaiveDate, pid: &str) -> Result<Option<DayMenu>> {
-        let d = date.format("%Y-%m-%d").to_string();
-        let (body, _) = self.post_json_with_relogin("/pl/flexmenu/menu", &[("date", &d), ("pid", pid)]).await?;
-        Ok(parse::day_menu(&body, date, pid)?)
-    }
-
-    /// Strona „Twoje menu”: dania z dostawy (dziś, kilka dni wstecz i ok. 10 dni naprzód)
-    /// oraz oceny. Loguje ponownie, gdy sesja wygasła.
-    pub async fn my_menu(&self, designation_id: &str) -> Result<Vec<MyMenuDay>> {
-        if designation_id.is_empty() || !designation_id.chars().all(|c| c.is_ascii_digit()) {
-            return Err(Error::Precondition("niepoprawny identyfikator konta".into()));
-        }
-        let path = format!("/pl/konto/menu/{designation_id}");
-        for attempt in 0..2 {
-            match self.send(Method::Get, &path, &[], false).await? {
-                Resp::Ok(html) => return Ok(parse::my_menu(&html)?),
-                Resp::Redirect(loc) if attempt == 0 && Self::is_login_redirect(&loc) => {
-                    self.logged_in.store(false, Ordering::Relaxed);
-                    self.login().await?;
+    /// Menu wszystkich dni zamówienia, które panel teraz udostępnia (z krótką pamięcią podręczną).
+    async fn menu_doc(&self, diet: &str, pid: &str, fresh: bool) -> Result<Arc<MenuDoc>> {
+        let key = (diet.to_string(), pid.to_string());
+        if !fresh {
+            if let Some((at, doc)) = self.menus.lock().unwrap().get(&key) {
+                if at.elapsed() < MENU_TTL {
+                    return Ok(doc.clone());
                 }
-                Resp::Redirect(loc) => return Err(Error::Rejected(format!("nieoczekiwane przekierowanie: {loc}"))),
             }
         }
-        Err(Error::Rejected("strona „Twoje menu” jest niedostępna".into()))
+        let body = self.api(Method::Get, &format!("/api/account/diets/{diet}/menu?order={pid}"), None).await?;
+        let doc = Arc::new(parse::menu(&body)?);
+        self.remember_images(doc.images());
+        self.menus.lock().unwrap().insert(key, (Instant::now(), doc.clone()));
+        Ok(doc)
+    }
+
+    fn forget_menus(&self) {
+        self.menus.lock().unwrap().clear();
+    }
+
+    /// Okno dni z opublikowanym menu - po wszystkich trwających zamówieniach z wyborem menu.
+    pub async fn flex_options(&self) -> Result<FlexOptions> {
+        let page = self.known_page().await?;
+        let today = now_local().date();
+        let active: BTreeSet<(String, String)> = page
+            .days
+            .iter()
+            .filter(|d| d.flex && d.date >= today)
+            .filter_map(|d| page.orders.iter().find(|o| o.order_id == d.pid).map(|o| (o.designation_id.clone(), d.pid.clone())))
+            .collect();
+        let mut window: Option<(NaiveDate, NaiveDate)> = None;
+        for (diet, pid) in active {
+            if let Some((lo, hi)) = self.menu_doc(&diet, &pid, false).await?.window() {
+                window = Some(window.map_or((lo, hi), |(a, b)| (a.min(lo), b.max(hi))));
+            }
+        }
+        // Brak opublikowanego menu: okno kończy się wczoraj, więc wszystkie dni są „jeszcze niedostępne”.
+        let (minimum_date, maximum_date) = window.unwrap_or((today - chrono::Duration::days(1), today - chrono::Duration::days(1)));
+        Ok(FlexOptions { back: 2, hour: 16, minute: 0, minimum_date, maximum_date, blocked_days: vec![] })
+    }
+
+    /// `None` = panel nie ma menu na ten dzień (jeszcze nieopublikowane albo dzień spoza zamówienia).
+    pub async fn day_menu(&self, date: NaiveDate, pid: &str) -> Result<Option<DayMenu>> {
+        let diet = self.diet_of(pid).await?;
+        Ok(self.menu_doc(&diet, pid, false).await?.day_menu(date, pid))
+    }
+
+    /// Dania z dostawy i oceny: dni, które panel pozwala teraz ocenić, oraz dni z `extra`
+    /// (np. niedawne dni, których aplikacja jeszcze nie ma zapisanych).
+    pub async fn my_menu(&self, extra: &[NaiveDate]) -> Result<Vec<MyMenuDay>> {
+        let page = self.known_page().await?;
+        let diets: BTreeSet<String> = page.orders.iter().map(|o| o.designation_id.clone()).filter(|d| !d.is_empty()).collect();
+        let mut out = Vec::new();
+        for diet in diets {
+            let label_of = |date: NaiveDate| {
+                page.days
+                    .iter()
+                    .find(|d| d.date == date && page.orders.iter().any(|o| o.order_id == d.pid && o.designation_id == diet))
+                    .map(|d| d.diet.clone())
+            };
+            let pending = self.api(Method::Get, &format!("/api/account/diets/{diet}/ratings/pending"), None).await?;
+            let mut dates: BTreeSet<NaiveDate> = parse::pending_ratings(&pending)?.into_iter().collect();
+            dates.extend(extra.iter().copied());
+            // Od najnowszych; limit chroni przed zalaniem panelu zapytaniami.
+            for date in dates.into_iter().rev().take(24) {
+                let Some(label) = label_of(date) else { continue };
+                let body = self.api(Method::Get, &format!("/api/account/diets/{diet}/ratings/day/{date}"), None).await?;
+                let (day, images) = parse::rate_day(&body, &diet, &label)?;
+                self.remember_images(images);
+                if !day.meals.is_empty() {
+                    out.push(day);
+                }
+                tokio::time::sleep(Duration::from_millis(120)).await;
+            }
+        }
+        Ok(out)
     }
 
     // ---------- zapis ----------
 
-    /// Zapisuje ocenę dania (1-5 gwiazdek) z opcjonalnymi uwagami - tak jak kliknięcie
-    /// gwiazdki na stronie „Twoje menu”. Wywołujący powinien potem pobrać stronę
-    /// ponownie i sprawdzić, że ocena się utrwaliła.
-    pub async fn rate(&self, slot: &RatingSlot, rating: u8, comment: &str) -> Result<()> {
+    /// Zapisuje ocenę dania z dostawy (1-5 gwiazdek) z opcjonalnymi uwagami.
+    /// Wywołujący powinien potem pobrać dzień ponownie i sprawdzić, że ocena się utrwaliła.
+    pub async fn rate(&self, date: NaiveDate, slot: &RatingSlot, rating: u8, comment: &str) -> Result<()> {
         self.ensure_writes_allowed()?;
         if !(1..=5).contains(&rating) {
             return Err(Error::Precondition("ocena musi być od 1 do 5".into()));
@@ -370,102 +444,88 @@ impl WdClient {
         if comment.chars().count() > 200 {
             return Err(Error::Precondition("uwagi mogą mieć najwyżej 200 znaków".into()));
         }
-        let r = rating.to_string();
-        let (body, ok) = self
-            .post_json_with_relogin(
-                "/konto/change_rating",
-                &[
-                    ("rating", r.as_str()),
-                    ("menu_name_id", slot.menu_name_id.as_str()),
-                    ("product_id", slot.product_id.as_str()),
-                    ("designation_id", slot.designation_id.as_str()),
-                    ("description", comment),
-                    ("modified", slot.modified.as_str()),
-                ],
-            )
-            .await?;
-        if !ok || !parse::rating_ok(&body)? {
-            return Err(Error::Rejected("serwer nie przyjął oceny".into()));
+        if !is_digits(&slot.item_id) {
+            return Err(Error::Precondition("tego dania nie można ocenić - odśwież aplikację".into()));
         }
+        let page = self.known_page().await?;
+        if !page.orders.iter().any(|o| o.designation_id == slot.designation_id) {
+            return Err(Error::Precondition("ocena dotyczy nieznanej diety - odśwież aplikację".into()));
+        }
+        let body = json!({ "itemId": slot.item_id, "stars": rating, "note": comment });
+        self.api(Method::Put, &format!("/api/account/diets/{}/ratings/day/{date}", slot.designation_id), Some(&body))
+            .await
+            .map_err(|e| match e {
+                Error::Api { code, .. } if code == "rating_locked" || code == "rating_closed" => {
+                    Error::Rejected("panel nie przyjmuje już ocen tego dania".into())
+                }
+                other => other,
+            })?;
         Ok(())
     }
 
-    /// Wybiera wariant `variant_id` w posiłku `meal_id` (0 = „wg preferencji”).
+    /// Wybiera danie `variant_id` w posiłku `meal_id`.
     /// Po zapisie ponownie pobiera menu i sprawdza, że wybór się utrwalił.
     pub async fn choose_meal(&self, date: NaiveDate, pid: &str, meal_id: i64, variant_id: &str) -> Result<DayMenu> {
         self.ensure_writes_allowed()?;
-        if !variant_id.chars().all(|c| c.is_ascii_digit()) || !pid.chars().all(|c| c.is_ascii_digit()) {
+        if !is_digits(variant_id) || variant_id == "0" || meal_id <= 0 {
             return Err(Error::Precondition("niepoprawny identyfikator".into()));
         }
-        let opts = self.flex_options().await?;
-        if !crate::cutoff::in_window(date, &opts) {
-            return Err(Error::Precondition(format!(
-                "dzień {date} jest poza oknem wyboru ({} - {})",
-                opts.minimum_date, opts.maximum_date
-            )));
+        let diet = self.diet_of(pid).await?;
+        let before_doc = self.menu_doc(&diet, pid, true).await?;
+        let info = before_doc.info(date).filter(|i| i.available).ok_or_else(|| Error::Precondition("menu na ten dzień jest niedostępne".into()))?;
+        if info.locked {
+            return Err(Error::Precondition(format!("termin wyboru menu na {date} już minął")));
         }
-        let before = self
-            .day_menu(date, pid)
-            .await?
-            .ok_or_else(|| Error::Precondition("menu na ten dzień jest niedostępne".into()))?;
-        let meal = before
-            .meals
-            .iter()
-            .find(|m| m.id == meal_id)
-            .ok_or_else(|| Error::Precondition("nie ma takiego posiłku".into()))?;
-        if variant_id != "0" && !meal.variants.iter().any(|v| v.id == variant_id) {
-            return Err(Error::Precondition("ten wariant nie należy do posiłku".into()));
+        let before = before_doc.day_menu(date, pid).ok_or_else(|| Error::Precondition("menu na ten dzień jest niedostępne".into()))?;
+        let meal = before.meals.iter().find(|m| m.id == meal_id).ok_or_else(|| Error::Precondition("nie ma takiego posiłku".into()))?;
+        if !meal.variants.iter().any(|v| v.id == variant_id) {
+            return Err(Error::Precondition("to danie nie należy do posiłku".into()));
         }
 
-        let d = date.format("%Y-%m-%d").to_string();
-        let mid = meal_id.to_string();
-        let (body, _) = self
-            .post_json_with_relogin(
-                "/flexmenu/change_meal",
-                &[("date", &d), ("pid", pid), ("mid", &mid), ("nid", variant_id)],
-            )
-            .await?;
-        if !parse::change_meal_ok(&body)? {
-            return Err(Error::Rejected("serwer nie zapisał wyboru (być może minął termin)".into()));
-        }
+        let body = json!({ "iso": date.to_string(), "mealId": meal_id.to_string(), "dishId": variant_id, "orderId": pid });
+        let saved = self.api(Method::Put, &format!("/api/account/diets/{diet}/menu/selection"), Some(&body)).await;
+        self.forget_menus();
+        saved.map_err(|e| match e {
+            Error::Api { code, .. } if code == "selection_closed" => Error::Rejected("termin wyboru menu na ten dzień już minął".into()),
+            other => other,
+        })?;
 
-        let after = self
-            .day_menu(date, pid)
-            .await?
-            .ok_or_else(|| Error::Rejected("po zapisie menu jest niedostępne".into()))?;
-        let now = after.meals.iter().find(|m| m.id == meal_id).and_then(|m| m.selected()).map(|v| v.id.as_str());
-        let expected = (variant_id != "0").then_some(variant_id);
-        if now != expected {
-            return Err(Error::Rejected(format!(
-                "wybór się nie utrwalił (jest {:?}, oczekiwano {:?})",
-                now, expected
-            )));
+        let after_doc = self.menu_doc(&diet, pid, true).await?;
+        let now = after_doc.selection(date, meal_id);
+        if now != Some((true, Some(variant_id.to_string()))) {
+            return Err(Error::Rejected(format!("wybór się nie utrwalił (panel pokazuje {now:?}, oczekiwano dania {variant_id})")));
         }
-        Ok(after)
+        after_doc.day_menu(date, pid).ok_or_else(|| Error::Rejected("po zapisie menu jest niedostępne".into()))
     }
 
-    /// Krok 1 przeniesienia dnia - symulacja (nic nie zmienia).
+    /// Krok 1 przeniesienia dnia - podgląd (nic nie zmienia).
     pub async fn simulate_move(&self, pid: &str, from: NaiveDate, to: NaiveDate) -> Result<MoveSimulation> {
         self.ensure_writes_allowed()?;
         let page = self.orders().await?;
-        self.validate_move(&page, pid, from, to).await?;
-        let designation = page.designation_id.clone().unwrap_or_default();
-        let (f, t) = (from.format("%Y-%m-%d").to_string(), to.format("%Y-%m-%d").to_string());
-        let body = self
-            .post_json(
-                "/pl/konto/przenies_dzien?s=1",
-                &[("o_pid", pid), ("day_from", &f), ("day_to", &t), ("balance", "0"), ("designation_id", &designation)],
-            )
-            .await?;
-        let sim = parse::move_simulation(&body)?;
+        let set_id = self.validate_move(&page, pid, from, to).await?;
+        let body = json!({ "moves": [{ "setId": set_id, "date": to.to_string() }], "preview": true });
+        let sim = match self.api(Method::Post, &format!("/api/account/orders/{pid}/sets/reschedule"), Some(&body)).await {
+            Ok(text) => parse::move_preview(&text)?,
+            // Odmowa serwera (np. dzień zajęty, termin minął) to wynik podglądu, nie awaria.
+            Err(Error::Api { code, message, .. }) => MoveSimulation {
+                ok: false,
+                info: Some(message),
+                price_delta: 0.0,
+                promo: String::new(),
+                crm_without_price_simulation: false,
+                raw: json!({ "error": code }),
+            },
+            Err(e) => return Err(e),
+        };
         if sim.ok {
             *self.move_token.lock().unwrap() = Some(MoveToken { pid: pid.into(), from, to, at: Instant::now() });
         }
         Ok(sim)
     }
 
-    /// Krok 2 - właściwe przeniesienie. Wymaga udanej symulacji tych samych dni
-    /// w ciągu ostatnich 10 minut. Po operacji weryfikuje stan zamówień.
+    /// Krok 2 - właściwe przeniesienie. Wymaga udanego podglądu tych samych dni
+    /// w ciągu ostatnich 10 minut. Zapis idzie bez zgody na dopłatę, a po operacji
+    /// stan zamówień jest weryfikowany.
     pub async fn confirm_move(&self, pid: &str, from: NaiveDate, to: NaiveDate) -> Result<MoveResult> {
         self.ensure_writes_allowed()?;
         let token = self.move_token.lock().unwrap().take();
@@ -474,17 +534,11 @@ impl WdClient {
             _ => return Err(Error::Precondition("najpierw wykonaj podgląd zmiany (symulację)".into())),
         }
         let before = self.orders().await?;
-        self.validate_move(&before, pid, from, to).await?;
-        let designation = before.designation_id.clone().unwrap_or_default();
-        let (f, t) = (from.format("%Y-%m-%d").to_string(), to.format("%Y-%m-%d").to_string());
-        let _ = self
-            .send(
-                Method::Post,
-                "/pl/konto/przenies_dzien",
-                &[("o_pid", pid), ("day_from", &f), ("day_to", &t), ("balance", "0"), ("designation_id", &designation)],
-                false,
-            )
-            .await?;
+        let set_id = self.validate_move(&before, pid, from, to).await?;
+        let body = json!({ "moves": [{ "setId": set_id, "date": to.to_string() }], "acceptValueTo": null });
+        let sent = self.api(Method::Post, &format!("/api/account/orders/{pid}/sets/reschedule"), Some(&body)).await;
+        self.forget_menus();
+        sent?;
 
         let after = self.orders().await?;
         let problems = verify_move(&before, &after, pid, from, to);
@@ -494,7 +548,8 @@ impl WdClient {
         Ok(MoveResult { verified: problems.is_empty(), problems, orders_after: after })
     }
 
-    async fn validate_move(&self, page: &OrdersPage, pid: &str, from: NaiveDate, to: NaiveDate) -> Result<()> {
+    /// Sprawdza, czy dzień da się przenieść, i zwraca identyfikator zestawu (dnia w zamówieniu).
+    async fn validate_move(&self, page: &OrdersPage, pid: &str, from: NaiveDate, to: NaiveDate) -> Result<u64> {
         if from == to {
             return Err(Error::Precondition("dzień docelowy jest taki sam".into()));
         }
@@ -510,20 +565,22 @@ impl WdClient {
         if period.contains(&to) {
             return Err(Error::Precondition(format!("{to} jest już w zamówieniu")));
         }
-        let flex = page.days.iter().any(|d| d.pid == pid && d.flex);
-        let min = if flex { Some(self.flex_options().await?.minimum_date) } else { page.minimum_date };
-        if let Some(min) = min {
-            if from < min {
-                return Err(Error::Precondition(format!("dnia {from} nie można już zmienić")));
-            }
-            if to < min {
-                return Err(Error::Precondition(format!("dzień docelowy musi być od {min}")));
-            }
-            if to > min + chrono::Duration::days(94) {
-                return Err(Error::Precondition("dzień docelowy jest zbyt odległy".into()));
-            }
+        let day = page.days.iter().find(|d| d.pid == pid && d.date == from).ok_or_else(|| Error::Precondition(format!("{from} nie należy do zamówienia")))?;
+        if day.closes_at.is_some_and(|c| c <= now_local()) {
+            return Err(Error::Precondition(format!("dnia {from} nie można już zmienić")));
         }
-        Ok(())
+        let set_id: u64 = day
+            .set_id
+            .as_deref()
+            .and_then(|s| s.parse().ok())
+            .filter(|n| *n > 0)
+            .ok_or_else(|| Error::Precondition("panel nie podał identyfikatora tego dnia - odśwież aplikację".into()))?;
+        let diet = self.diet_of(pid).await?;
+        let open = parse::open_days(&self.api(Method::Get, &format!("/api/account/diets/{diet}/days?order={pid}"), None).await?)?;
+        if !open.contains(&to) {
+            return Err(Error::Precondition(format!("na {to} nie można przenieść dostawy (dzień niedostępny albo po terminie)")));
+        }
+        Ok(set_id)
     }
 }
 
@@ -531,13 +588,6 @@ impl Default for WdClient {
     fn default() -> Self {
         Self::new()
     }
-}
-
-fn json_success(body: &str) -> bool {
-    serde_json::from_str::<serde_json::Value>(body)
-        .ok()
-        .and_then(|v| v.get("success").cloned())
-        .is_some_and(|s| s == serde_json::Value::Bool(true) || s == 1 || s == "1")
 }
 
 /// Porównuje stan zamówień przed i po przeniesieniu dnia.

@@ -1,389 +1,580 @@
-//! Parsowanie odpowiedzi panelu: HTML listy zamówień oraz JSON-y `/flexmenu/*`.
+//! Parsery odpowiedzi JSON z API panelu (`/api/account/...`).
+//!
+//! Wszystkie funkcje są czyste - dostają treść odpowiedzi i zwracają modele
+//! aplikacji, więc da się je testować na zapisanych odpowiedziach.
 
 use crate::models::*;
-use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
-use regex::Regex;
-use scraper::{ElementRef, Html, Selector};
+use chrono::{Datelike, NaiveDate, NaiveDateTime, Weekday};
+use serde::Deserialize;
 use serde_json::Value;
-use std::collections::BTreeMap;
-use std::sync::LazyLock;
+use std::collections::{BTreeMap, HashMap};
 
 #[derive(Debug, thiserror::Error)]
 pub enum ParseError {
-    #[error("nieoczekiwany format odpowiedzi: {0}")]
-    Format(String),
-    #[error("JSON: {0}")]
+    #[error("nieoczekiwana odpowiedź serwera: {0}")]
     Json(#[from] serde_json::Error),
+    #[error("nieoczekiwana odpowiedź serwera: {0}")]
+    Shape(String),
 }
+
+type Res<T> = Result<T, ParseError>;
 
 fn date(s: &str) -> Option<NaiveDate> {
-    NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").ok()
+    NaiveDate::parse_from_str(s.get(..10)?, "%Y-%m-%d").ok()
 }
 
-fn sel(s: &str) -> Selector {
-    Selector::parse(s).expect("poprawny selektor")
+/// Czas polski w formacie `RRRR-MM-DD GG:MM` (tak panel podaje terminy).
+pub fn local_time(s: &str) -> Option<NaiveDateTime> {
+    let s = s.trim().replace('T', " ");
+    NaiveDateTime::parse_from_str(&s, "%Y-%m-%d %H:%M")
+        .or_else(|_| NaiveDateTime::parse_from_str(&s, "%Y-%m-%d %H:%M:%S"))
+        .ok()
 }
 
-fn first_line(el: ElementRef) -> String {
-    el.text()
-        .map(|t| t.trim())
-        .find(|t| !t.is_empty())
-        .unwrap_or_default()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-
-static DAY_CLASS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^day_(\d+)_(\d{4}-\d{2}-\d{2})$").unwrap());
-static MIN_DATE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"var\s+minimum_date_str\s*=\s*'(\d{4}-\d{2}-\d{2})'").unwrap());
-static DESIGNATION: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"/pl/konto/menu/(\d+)").unwrap());
-
-/// Parsuje `GET /pl/konto/zamowienia`.
-pub fn orders_page(html: &str) -> Result<OrdersPage, ParseError> {
-    let doc = Html::parse_document(html);
-
-    let mut orders = Vec::new();
-    let td = sel("td");
-    for row in doc.select(&sel("tr.order-row")) {
-        let a = |k: &str| row.value().attr(k).unwrap_or_default().to_string();
-        let cells: Vec<ElementRef> = row.select(&td).collect();
-        let cell = |i: usize| cells.get(i).map(|c| first_line(*c)).unwrap_or_default();
-        orders.push(Order {
-            order_id: a("data-id"),
-            designation_id: a("data-designation_id"),
-            starts: date(&a("data-starts")).ok_or_else(|| ParseError::Format("data-starts".into()))?,
-            ends: date(&a("data-ends")).ok_or_else(|| ParseError::Format("data-ends".into()))?,
-            diet_name: cell(1),
-            value: cell(3),
-            status: cell(4),
-        });
-    }
-
-    let mut days: BTreeMap<(NaiveDate, String), DeliveryDay> = BTreeMap::new();
-    for input in doc.select(&sel("input[type=hidden]")) {
-        let v = input.value();
-        let Some(class) = v.attr("class") else { continue };
-        let Some(c) = DAY_CLASS.captures(class.trim()) else { continue };
-        let Some(d) = date(&c[2]) else { continue };
-        let a = |k: &str| v.attr(k).unwrap_or_default().trim().to_string();
-        let pid = c[1].to_string();
-        days.entry((d, pid.clone())).or_insert_with(|| DeliveryDay {
-            date: d,
-            weekday: a("data-weekday"),
-            pid,
-            order_id: a("data-order-id"),
-            product_id: a("data-product-id"),
-            diet: a("data-diet"),
-            delivery_hour: a("data-hour"),
-            flex_preference: a("data-flex_preference"),
-            flex: a("data-flex") == "1",
-            server_flag: a("data-flex-changed-date") == "1",
-        });
-    }
-
-    let mut periods = Vec::new();
-    for input in doc.select(&sel(r#"input[id^="period-inp_"]"#)) {
-        let id = input.value().attr("id").unwrap_or_default();
-        let Some(pid) = id.strip_prefix("period-inp_") else { continue };
-        if !pid.chars().all(|c| c.is_ascii_digit()) {
-            continue;
-        }
-        let list = input
-            .value()
-            .attr("value")
-            .unwrap_or_default()
-            .split(',')
-            .filter_map(date)
-            .collect();
-        periods.push((pid.to_string(), list));
-    }
-
-    let minimum_date = MIN_DATE.captures(html).and_then(|c| date(&c[1]));
-    let designation_id = DESIGNATION.captures(html).map(|c| c[1].to_string());
-
-    if orders.is_empty() && days.is_empty() && designation_id.is_none() {
-        return Err(ParseError::Format("strona nie wygląda na panel zamówień".into()));
-    }
-
-    Ok(OrdersPage { designation_id, minimum_date, orders, days: days.into_values().collect(), periods })
-}
-
-// ---------- „Twoje menu” ----------
-
-fn squash(s: &str) -> String {
-    s.split_whitespace().collect::<Vec<_>>().join(" ")
-}
-
-fn el_text(el: ElementRef) -> String {
-    squash(&el.text().collect::<String>())
-}
-
-static NUMBER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(\d+(?:[.,]\d+)?)").unwrap());
-
-fn first_number(s: &str) -> Option<f64> {
-    NUMBER.captures(s).and_then(|c| c[1].replace(',', ".").parse().ok())
-}
-
-/// Odcina etykietę w rodzaju „alergeny:” / „skład:” z początku tekstu.
-fn strip_label(s: &str) -> String {
-    match s.split_once(':') {
-        Some((label, rest)) if label.chars().count() <= 12 => rest.trim().to_string(),
-        _ => s.trim().to_string(),
+fn weekday_pl(d: NaiveDate) -> &'static str {
+    match d.weekday() {
+        Weekday::Mon => "Poniedziałek",
+        Weekday::Tue => "Wtorek",
+        Weekday::Wed => "Środa",
+        Weekday::Thu => "Czwartek",
+        Weekday::Fri => "Piątek",
+        Weekday::Sat => "Sobota",
+        Weekday::Sun => "Niedziela",
     }
 }
 
-/// Parsuje `GET /pl/konto/menu/{designation_id}` - menu z dostawy i oceny dań.
-pub fn my_menu(html: &str) -> Result<Vec<MyMenuDay>, ParseError> {
-    let doc = Html::parse_document(html);
-    if doc.select(&sel("#account-menu")).next().is_none() {
-        return Err(ParseError::Format("strona nie wygląda na „Twoje menu”".into()));
-    }
-    let (s_diet, s_meal, s_type, s_kcal, s_desc) =
-        (sel(".day-head .diet"), sel(".day-body .meal"), sel(".type"), sel(".kcal"), sel("div.description"));
-    let (s_nutrient, s_div, s_allergens, s_comp) =
-        (sel(".nutrient"), sel("div"), sel(".details .allergens"), sel(".composition"));
-    let (s_rating, s_comment) = (sel("div.rating[data-menu_name_id]"), sel("textarea.rating-description-input"));
-
-    let mut days = Vec::new();
-    for slide in doc.select(&sel("#account-menu div.slide[data-date]")) {
-        let Some(d) = slide.value().attr("data-date").and_then(date) else { continue };
-        let diet = slide.select(&s_diet).next().map(el_text).unwrap_or_default();
-        let mut meals = Vec::new();
-        for m in slide.select(&s_meal) {
-            let raw_name = m.select(&s_desc).next().map(el_text).unwrap_or_default();
-            let reheat = raw_name.ends_with('*');
-            let name = raw_name.trim_end_matches('*').trim().to_string();
-            let mut meal = MyMeal {
-                kind: m.select(&s_type).next().map(el_text).unwrap_or_default(),
-                name,
-                kcal: m.select(&s_kcal).next().and_then(|e| first_number(&el_text(e))),
-                proteins: None,
-                fat: None,
-                fat_saturated: None,
-                carbo: None,
-                sugar: None,
-                salt: None,
-                allergens: m
-                    .select(&s_allergens)
-                    .next()
-                    .map(|e| strip_label(&el_text(e)).split(", ").map(|a| a.trim().to_string()).filter(|a| !a.is_empty()).collect())
-                    .unwrap_or_default(),
-                composition: m.select(&s_comp).next().map(|e| strip_label(&el_text(e))).filter(|c| !c.is_empty()),
-                reheat,
-                rating: None,
-            };
-            for n in m.select(&s_nutrient) {
-                let cells: Vec<String> = n.select(&s_div).map(el_text).collect();
-                let [label, value] = cells.as_slice() else { continue };
-                let v = first_number(value);
-                match label.to_lowercase().as_str() {
-                    "tłuszcz" => meal.fat = v,
-                    "w tym nkt" => meal.fat_saturated = v,
-                    "węglowodany" => meal.carbo = v,
-                    "w tym cukry" => meal.sugar = v,
-                    "białko" => meal.proteins = v,
-                    "sól" => meal.salt = v,
-                    _ => {}
-                }
-            }
-            if let Some(r) = m.select(&s_rating).next() {
-                let a = |k: &str| r.value().attr(k).unwrap_or_default().trim().to_string();
-                let digits = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
-                let (menu_name_id, product_id, designation_id) = (a("data-menu_name_id"), a("data-product_id"), a("data-designation_id"));
-                if digits(&menu_name_id) && digits(&product_id) && digits(&designation_id) {
-                    meal.rating = Some(RatingSlot {
-                        menu_name_id,
-                        product_id,
-                        designation_id,
-                        modified: a("data-modified"),
-                        rating: a("data-rating").parse::<u8>().unwrap_or(0).min(5),
-                        comment: m.select(&s_comment).next().map(|t| t.text().collect::<String>().trim().to_string()).unwrap_or_default(),
-                        editable: true,
-                    });
-                }
-            }
-            if !meal.kind.is_empty() || !meal.name.is_empty() {
-                meals.push(meal);
-            }
-        }
-        days.push(MyMenuDay { date: d, diet, meals });
-    }
-    Ok(days)
-}
-
-/// Odpowiedź `change_rating`.
-pub fn rating_ok(body: &str) -> Result<bool, ParseError> {
-    let v: Value = serde_json::from_str(body)?;
-    Ok(success(&v))
-}
-
-// ---------- JSON ----------
-
-/// Serwer zwraca liczby raz jako string, raz jako number.
+/// Liczba zapisana jako liczba albo tekst (`"26,5 g"`, `"12.50"`, `540`).
 fn num(v: &Value) -> Option<f64> {
     match v {
         Value::Number(n) => n.as_f64(),
-        Value::String(s) => s.trim().replace(',', ".").parse().ok(),
+        Value::String(s) => {
+            let t: String = s.trim().chars().take_while(|c| c.is_ascii_digit() || matches!(c, ',' | '.' | '-')).collect();
+            t.replace(',', ".").parse().ok()
+        }
         _ => None,
     }
 }
 
-fn flag(v: &Value) -> bool {
+/// Identyfikator zapisany jako tekst albo liczba.
+fn id(v: &Value) -> Option<String> {
     match v {
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_i64().unwrap_or(0) != 0,
-        Value::String(s) => !matches!(s.trim(), "" | "0" | "false"),
-        _ => false,
-    }
-}
-
-fn text(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) if !s.trim().is_empty() => Some(s.trim().to_string()),
+        Value::String(s) if !s.is_empty() => Some(s.clone()),
         Value::Number(n) => Some(n.to_string()),
         _ => None,
     }
 }
 
-fn success(v: &Value) -> bool {
-    v.get("success").map(flag).unwrap_or(false)
+fn text(v: &Value) -> String {
+    v.as_str().unwrap_or("").trim().to_string()
 }
 
-/// Parsuje datę/czas z `blocked_days` tak jak `Date.parse` w przeglądarce
-/// (sama data → północ).
-fn date_time(s: &str) -> Option<NaiveDateTime> {
-    let s = s.trim();
-    NaiveDateTime::parse_from_str(s, "%Y-%m-%d %H:%M:%S")
-        .or_else(|_| NaiveDateTime::parse_from_str(s, "%Y-%m-%d %H:%M"))
-        .or_else(|_| NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M:%S"))
-        .ok()
-        .or_else(|| date(s).map(|d| d.and_time(NaiveTime::MIN)))
-}
-
-/// `None` = `success:false` (brak sesji albo brak danych).
-pub fn flex_options(body: &str) -> Result<Option<FlexOptions>, ParseError> {
-    let v: Value = serde_json::from_str(body)?;
-    if !success(&v) {
-        return Ok(None);
+fn money(v: f64) -> String {
+    let cents = (v * 100.0).round() as i64;
+    let whole = (cents / 100).to_string();
+    let mut grouped = String::new();
+    for (i, c) in whole.chars().enumerate() {
+        if i > 0 && (whole.len() - i) % 3 == 0 {
+            grouped.push(' ');
+        }
+        grouped.push(c);
     }
-    let d = &v["data"];
-    let hour_s = text(&d["hour"]).ok_or_else(|| ParseError::Format("options.hour".into()))?;
-    let (h, m) = hour_s.split_once(':').unwrap_or((&hour_s, "0"));
-    let mut blocked_days = Vec::new();
-    if let Value::Object(map) = &d["blocked_days"] {
-        for (k, val) in map {
-            if let (Some(k), Some(val)) = (date_time(k), text(val).as_deref().and_then(date_time)) {
-                blocked_days.push((k, val));
+    format!("{grouped},{:02} zł", cents % 100)
+}
+
+// ---------- błędy API ----------
+
+/// Błąd w formacie `{"error":{"code":"…","message":"…"}}`.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ApiError {
+    pub code: String,
+    pub message: String,
+}
+
+pub fn api_error(body: &str) -> ApiError {
+    let v: Value = serde_json::from_str(body).unwrap_or(Value::Null);
+    match &v["error"] {
+        Value::String(s) => ApiError { code: String::new(), message: s.clone() },
+        e => ApiError { code: text(&e["code"]), message: text(&e["message"]) },
+    }
+}
+
+// ---------- zamówienia i dni ----------
+
+#[derive(Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct DietRaw {
+    id: String,
+    name: String,
+    kcal_label: String,
+    catalog_diet_id: Value,
+    with_menu_choice: bool,
+    diet_days: Vec<String>,
+    days_info: HashMap<String, Value>,
+    day_orders: HashMap<String, Vec<Value>>,
+    day_order_kcal: HashMap<String, HashMap<String, Value>>,
+    day_diet_ids: HashMap<String, HashMap<String, Value>>,
+    day_set_ids: HashMap<String, HashMap<String, Vec<Value>>>,
+    day_closes_at: HashMap<String, String>,
+    set_closes_at: HashMap<String, String>,
+    orders: Vec<DietOrderRaw>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct DietOrderRaw {
+    id: Value,
+    from: String,
+    to: String,
+    status_code: String,
+    flex_preference: Value,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct OrderRaw {
+    id: Value,
+    status_label: String,
+    status: String,
+    menu_type: String,
+    kcal_label: String,
+    start_date: String,
+    end_date: String,
+    value: Value,
+    diet_id: String,
+}
+
+/// Składa listę zamówień i dni dostawy z `/api/account/diets` i `/api/account/orders`.
+/// `now` to bieżący czas polski - od niego zależy, które dni da się jeszcze zmienić.
+pub fn orders_page(diets_body: &str, orders_body: &str, now: NaiveDateTime) -> Res<OrdersPage> {
+    let diets: Vec<DietRaw> = serde_json::from_str(diets_body)?;
+    let list: Vec<OrderRaw> = serde_json::from_str(orders_body)?;
+
+    let mut orders: Vec<Order> = Vec::new();
+    for o in &list {
+        let (Some(order_id), Some(starts), Some(ends)) = (id(&o.id), date(&o.start_date), date(&o.end_date)) else { continue };
+        orders.push(Order {
+            order_id,
+            designation_id: o.diet_id.clone(),
+            starts,
+            ends,
+            diet_name: format!("{} {}", o.menu_type.trim(), o.kcal_label.trim()).trim().to_string(),
+            value: num(&o.value).map(money).unwrap_or_default(),
+            status: if o.status_label.is_empty() { o.status.clone() } else { o.status_label.clone() },
+        });
+    }
+
+    let mut days: Vec<DeliveryDay> = Vec::new();
+    for diet in &diets {
+        // Zamówienia znane tylko z diety (lista zamówień bywa stronicowana).
+        for o in &diet.orders {
+            let (Some(order_id), Some(starts), Some(ends)) = (id(&o.id), date(&o.from), date(&o.to)) else { continue };
+            match orders.iter_mut().find(|x| x.order_id == order_id) {
+                Some(x) if x.designation_id.is_empty() => x.designation_id = diet.id.clone(),
+                Some(_) => {}
+                None => orders.push(Order {
+                    order_id,
+                    designation_id: diet.id.clone(),
+                    starts,
+                    ends,
+                    diet_name: format!("{} {}", diet.name.trim(), diet.kcal_label.trim()).trim().to_string(),
+                    value: String::new(),
+                    status: o.status_code.clone(),
+                }),
+            }
+        }
+        for iso in &diet.diet_days {
+            let Some(day) = date(iso) else { continue };
+            let mut order_ids: Vec<String> = diet.day_orders.get(iso).map(|v| v.iter().filter_map(id).collect()).unwrap_or_default();
+            if order_ids.is_empty() {
+                order_ids = diet
+                    .orders
+                    .iter()
+                    .filter(|o| date(&o.from).is_some_and(|f| f <= day) && date(&o.to).is_some_and(|t| t >= day))
+                    .filter_map(|o| id(&o.id))
+                    .take(1)
+                    .collect();
+            }
+            for oid in order_ids {
+                let set_id = diet.day_set_ids.get(iso).and_then(|m| m.get(&oid)).and_then(|v| v.first()).and_then(id);
+                let closes_at = set_id
+                    .as_ref()
+                    .and_then(|s| diet.set_closes_at.get(s))
+                    .or_else(|| diet.day_closes_at.get(iso))
+                    .and_then(|s| local_time(s));
+                let kcal = diet.day_order_kcal.get(iso).and_then(|m| m.get(&oid)).and_then(num);
+                let diet_label = match kcal {
+                    Some(k) => format!("{} {} kcal", diet.name.trim(), k.round() as i64),
+                    None => format!("{} {}", diet.name.trim(), diet.kcal_label.trim()).trim().to_string(),
+                };
+                days.push(DeliveryDay {
+                    date: day,
+                    weekday: weekday_pl(day).to_string(),
+                    pid: oid.clone(),
+                    order_id: oid.clone(),
+                    product_id: diet
+                        .day_diet_ids
+                        .get(iso)
+                        .and_then(|m| m.get(&oid))
+                        .and_then(id)
+                        .or_else(|| id(&diet.catalog_diet_id))
+                        .unwrap_or_default(),
+                    diet: diet_label,
+                    delivery_hour: String::new(),
+                    flex_preference: diet.orders.iter().find(|o| id(&o.id).as_deref() == Some(&oid)).map(|o| text(&o.flex_preference)).unwrap_or_default(),
+                    flex: diet.with_menu_choice,
+                    server_flag: diet.days_info.get(iso).is_some_and(|i| i["menuSelected"] == Value::Bool(true)),
+                    set_id,
+                    closes_at,
+                });
             }
         }
     }
-    Ok(Some(FlexOptions {
-        back: num(&d["back"]).unwrap_or(2.0) as u32,
-        hour: h.trim().parse().unwrap_or(16),
-        minute: m.trim().parse().unwrap_or(0),
-        minimum_date: text(&d["minimum_date"])
-            .and_then(|s| date(&s))
-            .ok_or_else(|| ParseError::Format("options.minimum_date".into()))?,
-        maximum_date: text(&d["maximum_date"])
-            .and_then(|s| date(&s))
-            .ok_or_else(|| ParseError::Format("options.maximum_date".into()))?,
-        blocked_days,
-    }))
+    days.sort_by(|a, b| a.date.cmp(&b.date).then_with(|| a.pid.cmp(&b.pid)));
+    orders.sort_by(|a, b| b.starts.cmp(&a.starts));
+
+    let mut periods: BTreeMap<String, Vec<NaiveDate>> = BTreeMap::new();
+    for d in &days {
+        periods.entry(d.pid.clone()).or_default().push(d.date);
+    }
+    Ok(OrdersPage {
+        designation_id: diets.first().map(|d| d.id.clone()).filter(|s| !s.is_empty()),
+        minimum_date: days.iter().filter(|d| d.closes_at.is_some_and(|c| c > now)).map(|d| d.date).min(),
+        orders,
+        days,
+        periods: periods.into_iter().collect(),
+    })
 }
 
-/// `None` = `success:false` (dzień poza oknem wyboru albo brak sesji).
-pub fn day_menu(body: &str, date: NaiveDate, pid: &str) -> Result<Option<DayMenu>, ParseError> {
-    let v: Value = serde_json::from_str(body)?;
-    let Some(list) = v["data"].as_array().filter(|a| success(&v) && !a.is_empty()) else {
-        return Ok(None);
-    };
-    let trans = &v["trans"];
-    let tr = |key: &str| text(&trans[key]).unwrap_or_else(|| key.to_string());
+// ---------- menu ----------
 
-    let mut meals = Vec::new();
-    for m in list {
-        let raw_name = text(&m["name"]).unwrap_or_default();
-        let mut variants = Vec::new();
-        for x in m["variants"].as_array().into_iter().flatten() {
-            let attributes = x["attributes"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(|a| {
-                    Some(Attribute { id: num(&a["id"])? as i64, name: tr(&text(&a["name"])?) })
+#[derive(Deserialize, Default, Clone)]
+#[serde(default, rename_all = "camelCase")]
+struct DishRaw {
+    id: Value,
+    title: String,
+    kcal: Value,
+    image_src: String,
+    rating: Value,
+    ingredients: String,
+    nutrition: HashMap<String, Value>,
+    allergens: String,
+    attributes: Vec<AttrRaw>,
+}
+
+#[derive(Deserialize, Default, Clone)]
+#[serde(default, rename_all = "camelCase")]
+struct AttrRaw {
+    id: Value,
+    name: String,
+    icon_url: String,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct MealRaw {
+    id: Value,
+    label: String,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct MenuDayRaw {
+    iso: String,
+    has_order: bool,
+    available: bool,
+    selection: HashMap<String, Value>,
+    options: HashMap<String, Vec<Value>>,
+    chosen_meals: Vec<Value>,
+    locked: bool,
+    selection_closes_at: Option<String>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct MenuRaw {
+    meals: Vec<MealRaw>,
+    dishes: Vec<DishRaw>,
+    days: Vec<MenuDayRaw>,
+}
+
+fn nutrient(d: &DishRaw, name: &str) -> Option<f64> {
+    d.nutrition.iter().find(|(k, _)| k.trim().eq_ignore_ascii_case(name)).and_then(|(_, v)| num(v))
+}
+
+fn attributes(d: &DishRaw) -> Vec<Attribute> {
+    d.attributes
+        .iter()
+        .filter_map(|a| {
+            Some(Attribute { id: id(&a.id)?.parse().ok()?, name: a.name.trim().to_string(), icon: Some(a.icon_url.clone()).filter(|u| !u.is_empty()) })
+        })
+        .collect()
+}
+
+fn allergens(s: &str) -> Vec<String> {
+    s.split(',').map(|a| a.trim().to_string()).filter(|a| !a.is_empty()).collect()
+}
+
+fn variant(d: &DishRaw, active: bool, preferred: bool) -> Variant {
+    let title = d.title.trim();
+    Variant {
+        id: id(&d.id).unwrap_or_default(),
+        name: title.to_string(),
+        name_en: None,
+        composition: Some(d.ingredients.trim().to_string()).filter(|s| !s.is_empty()),
+        kcal: num(&d.kcal),
+        proteins: nutrient(d, "Białko"),
+        fat: nutrient(d, "Tłuszcze"),
+        fat_saturated: nutrient(d, "w tym kwasy nasycone"),
+        carbo: nutrient(d, "Węglowodany"),
+        sugar: nutrient(d, "w tym cukry"),
+        salt: nutrient(d, "Sól"),
+        allergens: allergens(&d.allergens),
+        attributes: attributes(d),
+        active,
+        preferred,
+        reheat: title.ends_with('*'),
+        photo_version: None,
+        rating: num(&d.rating).filter(|r| *r > 0.0),
+        full_name: None,
+        image: Some(d.image_src.clone()).filter(|u| !u.is_empty()),
+        my_rating: None,
+    }
+}
+
+/// Odpowiedź `/api/account/diets/{id}/menu`: menu wszystkich dni, które panel teraz udostępnia.
+pub struct MenuDoc {
+    raw: MenuRaw,
+}
+
+/// Stan dnia w menu z panelu.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MenuDayInfo {
+    /// Menu dnia jest opublikowane.
+    pub available: bool,
+    /// Termin wyboru minął.
+    pub locked: bool,
+    pub closes_at: Option<NaiveDateTime>,
+}
+
+pub fn menu(body: &str) -> Res<MenuDoc> {
+    let raw: MenuRaw = serde_json::from_str(body)?;
+    if raw.days.is_empty() && raw.meals.is_empty() {
+        let v: Value = serde_json::from_str(body)?;
+        if v.get("days").is_none() {
+            return Err(ParseError::Shape("brak listy dni w menu".into()));
+        }
+    }
+    Ok(MenuDoc { raw })
+}
+
+impl MenuDoc {
+    fn day(&self, day: NaiveDate) -> Option<&MenuDayRaw> {
+        self.raw.days.iter().find(|d| date(&d.iso) == Some(day))
+    }
+
+    pub fn info(&self, day: NaiveDate) -> Option<MenuDayInfo> {
+        let d = self.day(day)?;
+        Some(MenuDayInfo {
+            available: d.available && d.has_order && !d.options.is_empty(),
+            locked: d.locked,
+            closes_at: d.selection_closes_at.as_deref().and_then(local_time),
+        })
+    }
+
+    /// Pierwszy i ostatni dzień z opublikowanym menu.
+    pub fn window(&self) -> Option<(NaiveDate, NaiveDate)> {
+        let mut dates = self.raw.days.iter().filter(|d| d.available && d.has_order && !d.options.is_empty()).filter_map(|d| date(&d.iso));
+        let first = dates.next()?;
+        Some(dates.fold((first, first), |(lo, hi), d| (lo.min(d), hi.max(d))))
+    }
+
+    /// Menu dnia: wszystkie warianty każdego posiłku. `None`, gdy panel nie ma menu na ten dzień.
+    ///
+    /// `active` = danie wybrane przez użytkownika (albo, po terminie, to, które będzie w dostawie);
+    /// `preferred` = danie, które przyjedzie, jeśli niczego się nie wybierze.
+    pub fn day_menu(&self, day: NaiveDate, pid: &str) -> Option<DayMenu> {
+        let d = self.day(day)?;
+        if !d.available || !d.has_order || d.options.is_empty() {
+            return None;
+        }
+        let chosen: Vec<String> = d.chosen_meals.iter().filter_map(id).collect();
+        let mut meals = Vec::new();
+        for m in &self.raw.meals {
+            let Some(mid) = id(&m.id) else { continue };
+            let Some(options) = d.options.get(&mid) else { continue };
+            let selected = d.selection.get(&mid).and_then(id);
+            let by_user = d.locked || chosen.contains(&mid);
+            let variants: Vec<Variant> = options
+                .iter()
+                .filter_map(id)
+                .filter_map(|dish_id| self.raw.dishes.iter().find(|x| id(&x.id).as_deref() == Some(&dish_id)))
+                .map(|dish| {
+                    let is_selected = selected.is_some() && id(&dish.id) == selected;
+                    variant(dish, is_selected && by_user, is_selected)
                 })
                 .collect();
-            let allergens = text(&x["allergens"])
-                .map(|s| s.split(", ").map(|a| tr(a.trim())).filter(|a| !a.is_empty()).collect())
-                .unwrap_or_default();
-            variants.push(Variant {
-                id: text(&x["id"]).ok_or_else(|| ParseError::Format("variant.id".into()))?,
-                name: text(&x["name"]).unwrap_or_default(),
-                name_en: text(&x["name_en"]),
-                composition: text(&x["composition"]).or_else(|| text(&x["ingredients"])),
-                kcal: num(&x["kcal"]),
-                proteins: num(&x["proteins"]),
-                fat: num(&x["fat"]),
-                fat_saturated: num(&x["fat_saturated"]),
-                carbo: num(&x["carbo"]),
-                sugar: num(&x["sugar"]),
-                salt: num(&x["salt"]),
-                allergens,
-                attributes,
-                active: flag(&x["active"]),
-                preferred: flag(&x["preferred"]),
-                reheat: flag(&x["reheat"]),
-                photo_version: text(&x["photo_version"]),
-                rating: num(&x["meal"]["average_rating"]),
-                full_name: text(&x["meal"]["name"]),
-                my_rating: None,
-            });
+            if variants.is_empty() {
+                continue;
+            }
+            meals.push(Meal { id: mid.parse().unwrap_or(100 + meals.len() as i64), name: m.label.trim().to_string(), variants });
         }
-        meals.push(Meal {
-            id: num(&m["id"]).ok_or_else(|| ParseError::Format("meal.id".into()))? as i64,
-            name: tr(&raw_name),
-            variants,
-        });
+        if meals.is_empty() {
+            return None;
+        }
+        Some(DayMenu { date: day, pid: pid.to_string(), meals, source: MenuSource::Live, fetched_at: None })
     }
-    Ok(Some(DayMenu { date, pid: pid.to_string(), meals, source: MenuSource::Live, fetched_at: None }))
+
+    /// Czy posiłek ma zapisany wybór użytkownika i jakie danie jest teraz ustawione.
+    pub fn selection(&self, day: NaiveDate, meal_id: i64) -> Option<(bool, Option<String>)> {
+        let d = self.day(day)?;
+        let mid = meal_id.to_string();
+        Some((d.chosen_meals.iter().filter_map(id).any(|m| m == mid), d.selection.get(&mid).and_then(id)))
+    }
+
+    /// Adresy zdjęć dań i ikon atrybutów: (`p{id}` / `a{id}`, URL).
+    pub fn images(&self) -> Vec<(String, String)> {
+        dish_images(self.raw.dishes.iter())
+    }
 }
 
-/// Odpowiedź `change_meal`.
-pub fn change_meal_ok(body: &str) -> Result<bool, ParseError> {
-    let v: Value = serde_json::from_str(body)?;
-    Ok(success(&v))
-}
-
-/// Odpowiedź symulacji `przenies_dzien?s=1` - logika jak w panelu.
-pub fn move_simulation(body: &str) -> Result<MoveSimulation, ParseError> {
-    let v: Value = serde_json::from_str(body)?;
-    let ok = v.get("status").map(flag).unwrap_or(false);
-    let mut delta = 0.0;
-    let mut promo = String::new();
-    let mut crm = false;
-    let mut first = true;
-    let orders: Vec<&Value> = match &v["orders"] {
-        Value::Object(m) => m.values().collect(),
-        Value::Array(a) => a.iter().collect(),
-        _ => vec![],
-    };
-    for o in orders {
-        let old = num(&o["old_price"]).unwrap_or(0.0);
-        let new = num(&o["new_price"]).unwrap_or(0.0);
-        delta += old - new;
-        promo = text(&o["old_promo"]).unwrap_or_default();
-        if first {
-            crm = num(&o["old_discount_code_is_master"]) == Some(0.0);
-            first = false;
+fn dish_images<'a>(dishes: impl Iterator<Item = &'a DishRaw>) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for d in dishes {
+        if let (Some(i), false) = (id(&d.id), d.image_src.is_empty()) {
+            out.push((format!("p{i}"), d.image_src.clone()));
+        }
+        for a in &d.attributes {
+            if let (Some(i), false) = (id(&a.id), a.icon_url.is_empty()) {
+                out.push((format!("a{i}"), a.icon_url.clone()));
+            }
         }
     }
+    out
+}
+
+// ---------- dania z dostawy i oceny ----------
+
+#[derive(Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct RateItemRaw {
+    item_id: Value,
+    label: String,
+    dish: DishRaw,
+    stars: Value,
+    note: Value,
+    ratable: bool,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct RateDayRaw {
+    iso: String,
+    items: Vec<RateItemRaw>,
+}
+
+/// Dzień z `/api/account/diets/{id}/ratings/day/{data}`: dania z dostawy i ich oceny.
+/// Zwraca też adresy zdjęć (jak [`MenuDoc::images`]).
+pub fn rate_day(body: &str, diet_id: &str, diet_label: &str) -> Res<(MyMenuDay, Vec<(String, String)>)> {
+    let raw: RateDayRaw = serde_json::from_str(body)?;
+    let day = date(&raw.iso).ok_or_else(|| ParseError::Shape("brak daty w odpowiedzi z ocenami".into()))?;
+    let images = dish_images(raw.items.iter().map(|i| &i.dish));
+    let meals = raw
+        .items
+        .iter()
+        .map(|i| {
+            let v = variant(&i.dish, true, false);
+            MyMeal {
+                kind: i.label.trim().to_string(),
+                name: v.name,
+                kcal: v.kcal,
+                proteins: v.proteins,
+                fat: v.fat,
+                fat_saturated: v.fat_saturated,
+                carbo: v.carbo,
+                sugar: v.sugar,
+                salt: v.salt,
+                allergens: v.allergens,
+                composition: v.composition,
+                reheat: v.reheat,
+                rating: Some(RatingSlot {
+                    menu_name_id: v.id,
+                    product_id: String::new(),
+                    designation_id: diet_id.to_string(),
+                    modified: String::new(),
+                    item_id: id(&i.item_id).unwrap_or_default(),
+                    rating: num(&i.stars).map(|s| s.clamp(0.0, 5.0) as u8).unwrap_or(0),
+                    comment: text(&i.note),
+                    editable: i.ratable,
+                }),
+                image: v.image,
+                attributes: v.attributes,
+            }
+        })
+        .collect();
+    Ok((MyMenuDay { date: day, diet: diet_label.to_string(), meals }, images))
+}
+
+/// Dni, które można teraz ocenić (`ratings/pending`).
+pub fn pending_ratings(body: &str) -> Res<Vec<NaiveDate>> {
+    let v: Vec<Value> = serde_json::from_str(body)?;
+    Ok(v.iter().filter_map(|x| x["iso"].as_str().and_then(date)).collect())
+}
+
+// ---------- przenoszenie dnia ----------
+
+/// Dni, na które panel pozwala przenieść dostawę (`/days`, pole `open`).
+pub fn open_days(body: &str) -> Res<Vec<NaiveDate>> {
+    let v: Value = serde_json::from_str(body)?;
+    let days = v["days"].as_array().ok_or_else(|| ParseError::Shape("brak listy dni".into()))?;
+    Ok(days.iter().filter(|d| d["open"] == Value::Bool(true)).filter_map(|d| d["date"].as_str().and_then(date)).collect())
+}
+
+/// Podgląd przeniesienia (`sets/reschedule` z `preview: true`).
+pub fn move_preview(body: &str) -> Res<MoveSimulation> {
+    let raw: Value = serde_json::from_str(body)?;
+    if !raw.is_object() {
+        return Err(ParseError::Shape("podgląd przeniesienia nie jest obiektem".into()));
+    }
+    let difference = num(&raw["difference"]).unwrap_or(0.0);
+    let to_pay = num(&raw["toPay"]).unwrap_or(0.0);
+    let requires_payment = raw["requiresPayment"] == Value::Bool(true) || to_pay > 0.0;
     Ok(MoveSimulation {
-        ok,
-        info: text(&v["info"]),
-        price_delta: (delta * 100.0).round() / 100.0,
-        promo,
-        crm_without_price_simulation: crm,
-        raw: v,
+        ok: !requires_payment,
+        info: requires_payment.then(|| "Przeniesienie na ten dzień wymaga dopłaty - zrób to w panelu na stronie.".to_string()),
+        price_delta: -difference,
+        promo: String::new(),
+        crm_without_price_simulation: false,
+        raw,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn numbers_and_money() {
+        assert_eq!(num(&Value::String("26,5 g".into())), Some(26.5));
+        assert_eq!(num(&Value::String("2,10 g".into())), Some(2.1));
+        assert_eq!(num(&serde_json::json!(540)), Some(540.0));
+        assert_eq!(num(&Value::String("".into())), None);
+        assert_eq!(money(2741.2), "2 741,20 zł");
+        assert_eq!(money(99.0), "99,00 zł");
+    }
+
+    #[test]
+    fn api_errors() {
+        let e = api_error(r#"{"error":{"code":"invalid_credentials","message":"Nieprawidłowy e-mail lub hasło."}}"#);
+        assert_eq!(e.code, "invalid_credentials");
+        assert_eq!(e.message, "Nieprawidłowy e-mail lub hasło.");
+        assert_eq!(api_error("<html>"), ApiError::default());
+    }
+
+    #[test]
+    fn preview_with_surcharge_is_not_ok() {
+        assert!(move_preview(r#"{"difference":"0.00","toPay":"0.00","requiresPayment":false}"#).unwrap().ok);
+        let paid = move_preview(r#"{"difference":"12.50","toPay":"12.50","requiresPayment":true,"valueTo":"100.00"}"#).unwrap();
+        assert!(!paid.ok);
+        assert_eq!(paid.price_delta, -12.5);
+    }
 }

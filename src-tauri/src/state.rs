@@ -145,7 +145,7 @@ struct Timing {
 
 fn timing(d: &DeliveryDay, opts: Option<&FlexOptions>, now: DateTime<Utc>) -> Timing {
     let in_window = opts.is_some_and(|o| cutoff::in_window(d.date, o));
-    let deadline = opts.filter(|_| d.flex).map(|o| cutoff::deadline(d.date, o));
+    let deadline = opts.filter(|_| d.flex).map(|o| cutoff::day_deadline(d, o));
     Timing { in_window, deadline, editable: in_window && deadline.is_some_and(|dl| dl > now) }
 }
 
@@ -315,11 +315,10 @@ impl AppState {
             }
         }
 
-        // „Twoje menu” - dania z dostawy i oceny. Błąd tutaj nie psuje reszty odświeżenia.
-        if let Some(id) = page.designation_id.clone() {
-            if let Err(e) = self.fetch_my_menu(&id).await {
-                log::warn!("nie udało się pobrać strony „Twoje menu”: {e}");
-            }
+        // Dania z dostawy i oceny. Błąd tutaj nie psuje reszty odświeżenia.
+        let recent = self.missing_recent_days(&page, today);
+        if let Err(e) = self.fetch_my_menu(&recent).await {
+            log::warn!("nie udało się pobrać dań z dostawy i ocen: {e}");
         }
 
         self.with_local(|l| l.prune(today));
@@ -329,8 +328,21 @@ impl AppState {
         Ok(())
     }
 
-    async fn fetch_my_menu(&self, designation_id: &str) -> Result<(), wd_core::Error> {
-        let days = self.client.my_menu(designation_id).await?;
+    /// Niedawne dni dostawy (do dwóch tygodni wstecz i dziś), których dań aplikacja
+    /// jeszcze nie ma zapisanych - żeby historia była pełna także po przerwie.
+    fn missing_recent_days(&self, page: &OrdersPage, today: NaiveDate) -> Vec<NaiveDate> {
+        let store = self.my_menu.lock().unwrap();
+        let from = today - chrono::Duration::days(14);
+        let mut days: Vec<NaiveDate> =
+            page.days.iter().map(|d| d.date).filter(|d| *d >= from && *d <= today && !store.days.contains_key(d)).collect();
+        days.sort();
+        days.dedup();
+        days
+    }
+
+    /// Pobiera dania z dostawy i oceny: dni, które panel pozwala ocenić, oraz `extra`.
+    async fn fetch_my_menu(&self, extra: &[NaiveDate]) -> Result<(), wd_core::Error> {
+        let days = self.client.my_menu(extra).await?;
         let mut store = self.my_menu.lock().unwrap();
         store.merge(days, Utc::now());
         self.files.save("mymenu.json", &*store);
@@ -428,8 +440,28 @@ impl AppState {
         let opts = self.snapshot.lock().unwrap().options.clone();
         let editable = day.as_ref().is_some_and(|d| timing(d, opts.as_ref(), Utc::now()).editable);
         let diet = meta.as_ref().map(|m| m.diet.clone()).unwrap_or_default();
-        let store = self.my_menu.lock().unwrap();
-        compose(base, store.day(date, &diet), date, pid, editable)
+        let composed = {
+            let store = self.my_menu.lock().unwrap();
+            compose(base, store.day(date, &diet), date, pid, editable)
+        };
+        if let Some(m) = &composed {
+            self.remember_images(m);
+        }
+        composed
+    }
+
+    /// Podaje klientowi adresy zdjęć z menu (także z archiwum), żeby dało się je pobrać.
+    fn remember_images(&self, menu: &DayMenu) {
+        for v in menu.meals.iter().flat_map(|m| m.variants.iter()) {
+            if let Some(url) = &v.image {
+                self.client.remember_image(&format!("p{}", v.id), url);
+            }
+            for a in &v.attributes {
+                if let Some(url) = &a.icon {
+                    self.client.remember_image(&format!("a{}", a.id), url);
+                }
+            }
+        }
     }
 
     // ---------- oceny ----------
@@ -437,13 +469,7 @@ impl AppState {
     /// Zapisuje ocenę dania i sprawdza na stronie „Twoje menu”, że się utrwaliła.
     pub async fn rate(&self, date: NaiveDate, pid: &str, menu_name_id: &str, rating: u8, comment: &str) -> Result<DayMenu, String> {
         let comment = comment.trim();
-        let designation = {
-            let from_page = self.snapshot.lock().unwrap().page.as_ref().and_then(|p| p.designation_id.clone());
-            from_page
-                .or_else(|| self.my_menu.lock().unwrap().slot_mut(date, menu_name_id).map(|s| s.designation_id.clone()))
-                .ok_or("Brak danych konta - odśwież aplikację.")?
-        };
-        // Znacznik `modified` zmienia się co dzień - przed zapisem bierzemy świeżą stronę.
+        // Przed zapisem bierzemy świeży stan dnia z panelu (czy danie da się jeszcze ocenić).
         let stale = self
             .my_menu
             .lock()
@@ -451,19 +477,19 @@ impl AppState {
             .fetched_at
             .is_none_or(|t| t.with_timezone(&Local).date_naive() != Local::now().date_naive());
         if stale {
-            self.fetch_my_menu(&designation).await.map_err(|e| e.to_string())?;
+            self.fetch_my_menu(&[date]).await.map_err(|e| e.to_string())?;
         }
         let slot: RatingSlot = {
             let mut store = self.my_menu.lock().unwrap();
             let live = store.live_dates.contains(&date);
             store
                 .slot_mut(date, menu_name_id)
-                .filter(|_| live)
+                .filter(|s| live && s.editable)
                 .map(|s| s.clone())
                 .ok_or("Tego dania nie można już ocenić - panel przyjmuje oceny tylko przez kilka dni po dostawie.")?
         };
 
-        self.client.rate(&slot, rating, comment).await.map_err(|e| e.to_string())?;
+        self.client.rate(date, &slot, rating, comment).await.map_err(|e| e.to_string())?;
 
         let saved = |store: &mut MyMenuStore| {
             if let Some(s) = store.slot_mut(date, menu_name_id) {
@@ -471,13 +497,13 @@ impl AppState {
                 s.comment = comment.to_string();
             }
         };
-        match self.fetch_my_menu(&designation).await {
+        match self.fetch_my_menu(&[date]).await {
             Ok(()) => {
                 let mut store = self.my_menu.lock().unwrap();
                 let now = store.slot_mut(date, menu_name_id).map(|s| s.rating);
                 if now != Some(rating) {
                     return Err(format!(
-                        "Ocena się nie utrwaliła (panel pokazuje {}). Sprawdź na stronie „Twoje menu”.",
+                        "Ocena się nie utrwaliła (panel pokazuje {}). Sprawdź w panelu na stronie.",
                         now.map_or("brak dania".to_string(), |r| format!("{r}/5"))
                     ));
                 }
@@ -620,7 +646,7 @@ impl AppState {
         let rates = |date: NaiveDate, diet: &str| -> (usize, usize) {
             match my.day(date, diet) {
                 Some((d, true)) => {
-                    let slots: Vec<&RatingSlot> = d.meals.iter().filter_map(|m| m.rating.as_ref()).collect();
+                    let slots: Vec<&RatingSlot> = d.meals.iter().filter_map(|m| m.rating.as_ref()).filter(|r| r.editable).collect();
                     (slots.len(), slots.iter().filter(|r| r.rating > 0).count())
                 }
                 _ => (0, 0),

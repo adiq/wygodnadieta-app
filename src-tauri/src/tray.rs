@@ -36,7 +36,7 @@ pub fn init(app: &AppHandle) -> tauri::Result<()> {
             }
             "web" => {
                 use tauri_plugin_opener::OpenerExt;
-                let _ = app.opener().open_url("https://www.wygodnadieta.pl/pl/konto/zamowienia", None::<&str>);
+                let _ = app.opener().open_url("https://www.wygodnadieta.pl/pl/panel/moje-diety", None::<&str>);
             }
             "settings" => {
                 window::show(app);

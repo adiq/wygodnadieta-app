@@ -79,6 +79,8 @@ export interface Overview {
 export interface Attribute {
   id: number;
   name: string;
+  /** Adres ikony na CDN. */
+  icon?: string | null;
 }
 
 export interface Variant {
@@ -99,6 +101,8 @@ export interface Variant {
   preferred: boolean;
   reheat: boolean;
   photo_version: string | null;
+  /** Adres zdjęcia na CDN. */
+  image?: string | null;
   rating: number | null;
   full_name: string | null;
   /** Ocena użytkownika - tylko dania, które były w dostawie. */

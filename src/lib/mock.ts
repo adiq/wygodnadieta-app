@@ -1,6 +1,4 @@
-// Dane testowe do podglądu UI w przeglądarce (bez Tauri). Pochodzą z zanonimizowanych
-// fixture'ów wd-core (src-tauri/wd-core/tests/fixtures), wygenerowanych przez
-// `cargo run --example dump_mock -- ../../src/lib/mock`.
+// Dane testowe do podglądu UI w przeglądarce (bez Tauri), w formacie modeli aplikacji (niezależnym od API panelu).
 import menuSelected from './mock/menu-selected.json';
 import menuEmpty from './mock/menu-empty.json';
 import orders from './mock/orders.json';

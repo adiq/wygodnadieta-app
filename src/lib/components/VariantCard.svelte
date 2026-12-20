@@ -81,7 +81,7 @@
     {#if v.attributes.length || v.reheat}
       <div class="attrs">
         {#each v.attributes as a (a.id)}
-          <span class="attr" title={a.name}><img src={attrIcon(a.id)} alt="" />{a.name}</span>
+          <span class="attr" title={a.name}>{#if attrIcon(a)}<img src={attrIcon(a)} alt="" />{/if}{a.name}</span>
         {/each}
         {#if v.reheat}<span class="attr">do podgrzania</span>{/if}
       </div>

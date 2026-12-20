@@ -168,7 +168,7 @@
         <span class="chip"><Icon name="truck" size={12} /> {delivered.length} {plural(delivered.length, 'danie', 'dania', 'dań')} w dostawie</span>
       {/if}
       {#if slots.length > 0}
-        <span class="chip" class:green={rated === slots.length} class:amber={rated < slots.length} title="Oceny trafiają do Wygodnej Diety - tak jak gwiazdki na stronie „Twoje menu”.">
+        <span class="chip" class:green={rated === slots.length} class:amber={rated < slots.length} title="Oceny trafiają do Wygodnej Diety - tak jak gwiazdki w panelu na stronie.">
           <Icon name="star" size={11} /> Oceny {rated}/{slots.length}
         </span>
       {/if}
@@ -177,7 +177,7 @@
           <Icon name="cloud" size={12} /> Kopia lokalna{menu.fetched_at ? ` · ${relTime(menu.fetched_at)}` : ''}
         </span>
       {:else if deliveredOnly}
-        <span class="chip blue" title="Aplikacja nie zdążyła zapisać pełnego menu tego dnia - widać tylko dania z dostawy ze strony „Twoje menu”.">
+        <span class="chip blue" title="Aplikacja nie zdążyła zapisać pełnego menu tego dnia - widać tylko dania z dostawy.">
           <Icon name="info" size={12} /> Tylko dania z dostawy
         </span>
       {/if}
@@ -232,7 +232,7 @@
       </div>
       <p class="hint">
         {#if slots.length > 0}
-          Kliknij gwiazdki, żeby ocenić danie - ocena zapisuje się od razu i trafia do Wygodnej Diety, jak na stronie „Twoje menu”.
+          Kliknij gwiazdki, żeby ocenić danie - ocena zapisuje się od razu i trafia do Wygodnej Diety, tak jak w panelu na stronie.
         {:else if past}
           To było w dostawie. Panel przyjmuje oceny tylko przez kilka dni po dostawie.
         {:else}

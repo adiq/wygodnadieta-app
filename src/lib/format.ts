@@ -80,13 +80,14 @@ const inTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 const IMG_BASE = typeof navigator !== 'undefined' && /Windows|Android/i.test(navigator.userAgent) ? 'http://wdimg.localhost' : 'wdimg://localhost';
 
 /** Adres zdjęcia dania; `null`, gdy danie nie ma identyfikatora (znamy tylko nazwę z dostawy). */
-export function photoUrl(v: { id: string; photo_version: string | null }): string | null {
+export function photoUrl(v: { id: string; photo_version: string | null; image?: string | null }): string | null {
   if (!v.id) return null;
+  // W aplikacji zdjęcia idą przez protokół wdimg (z dysku albo przez allowlistę); w podglądzie - prosto z CDN.
   if (inTauri) return `${IMG_BASE}/p/${v.id}/${v.photo_version ?? 0}`;
-  return `https://www.wygodnadieta.pl/menu_photo/${v.id}${v.photo_version ? `?v=${v.photo_version}` : ''}`;
+  return v.image ?? null;
 }
 
-export const attrIcon = (id: number) => (inTauri ? `${IMG_BASE}/a/${id}` : `https://www.wygodnadieta.pl/files/attributes/${id}.png`);
+export const attrIcon = (a: { id: number; icon?: string | null }): string | null => (inTauri ? `${IMG_BASE}/a/${a.id}` : (a.icon ?? null));
 
 export function bytesLabel(n: number): string {
   if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;

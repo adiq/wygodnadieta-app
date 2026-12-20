@@ -43,7 +43,7 @@ export async function on<T>(event: string, cb: (payload: T) => void): Promise<()
 }
 
 export async function openPanel() {
-  const url = 'https://www.wygodnadieta.pl/pl/konto/zamowienia';
+  const url = 'https://www.wygodnadieta.pl/pl/panel/moje-diety';
   if (isTauri) {
     const { openUrl } = await import('@tauri-apps/plugin-opener');
     await openUrl(url);

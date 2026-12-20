@@ -2,7 +2,7 @@
 //!
 //! Bezpieczeństwo: wszystkie żądania przechodzą przez [`guard`], który dopuszcza
 //! wyłącznie odczyt menu/zamówień, wybór dania, przeniesienie dnia i ocenę dania.
-//! Anulowanie zamówienia, zmiana diety/adresu, koszyk itp. są zablokowane.
+//! Anulowanie zamówienia, zmiana diety/adresu, płatności, koszyk itp. są zablokowane.
 
 pub mod client;
 pub mod compose;

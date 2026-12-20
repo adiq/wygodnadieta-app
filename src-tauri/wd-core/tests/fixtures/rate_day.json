@@ -1,0 +1,284 @@
+{
+ "iso": "2026-12-19",
+ "ratingClosesAt": "2026-12-22 23:59",
+ "items": [
+  {
+   "itemId": "70004161",
+   "label": "Śniadanie",
+   "dish": {
+    "id": "372022",
+    "title": "Roladki z indyka z bazyliową ricottą, sałatka z pomidorkami koktajlowymi, kukurydzą, szpinakiem baby i makaronem orzo, bułeczki z ziarnami",
+    "kcal": 540,
+    "kcalApprox": true,
+    "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/SB4-Ś-5.webp",
+    "rating": "",
+    "tags": [],
+    "ingredients": "szynka z indyka, ricotta, pomidorki koktajlowe, bułeczka z ziarnami, kukurydza konserwowa, szpinak, makron orzo, sałata karbowana, olej rzepakowy, bazylia, musztarda, miód wielokwiatowy, sok cytrynowy NFC, przyprawy",
+    "nutrition": {
+     "Białko": "39,0 g",
+     "Tłuszcze": "17,0 g",
+     "w tym kwasy nasycone": "7,4 g",
+     "Węglowodany": "60,2 g",
+     "w tym cukry": "8,9 g",
+     "Błonnik": "4,6 g",
+     "Sól": "3,37 g"
+    },
+    "allergens": "zboża zawierające gluten, mleko, gorczyca, nasiona sezamu",
+    "attributes": [
+     {
+      "id": "4",
+      "code": "BJ",
+      "name": "bez jaj",
+      "nameEn": "Egg-free",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+     },
+     {
+      "id": "12",
+      "code": "HP",
+      "name": "wysokobiałkowy",
+      "nameEn": "High-protein",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+     }
+    ]
+   },
+   "stars": 4,
+   "note": "Bardzo dobre",
+   "ratable": true,
+   "editableUntil": null
+  },
+  {
+   "itemId": "70004162",
+   "label": "Drugie Śniadanie",
+   "dish": {
+    "id": "372031",
+    "title": "Pierożki z prażonymi jabłkami, serkiem waniliowym i karmelowymi orzeszkami",
+    "kcal": 380,
+    "kcalApprox": true,
+    "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/SB4-2Ś-1.webp",
+    "rating": "",
+    "tags": [],
+    "ingredients": "serek homogenizowany waniliowy, pierożki gyoza z prażonymi jabłkami, orzechy arachidowe w karmelu",
+    "nutrition": {
+     "Białko": "15,8 g",
+     "Tłuszcze": "12,2 g",
+     "w tym kwasy nasycone": "6,3 g",
+     "Węglowodany": "48,0 g",
+     "w tym cukry": "35,9 g",
+     "Błonnik": "1,2 g",
+     "Sól": "0,38 g"
+    },
+    "allergens": "zboża zawierające gluten, orzeszki ziemne, mleko",
+    "attributes": [
+     {
+      "id": "4",
+      "code": "BJ",
+      "name": "bez jaj",
+      "nameEn": "Egg-free",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+     },
+     {
+      "id": "11",
+      "code": "BM",
+      "name": "bez mięsa",
+      "nameEn": "Meat-free",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+     }
+    ]
+   },
+   "stars": 0,
+   "note": "",
+   "ratable": true,
+   "editableUntil": null
+  },
+  {
+   "itemId": "70004163",
+   "label": "Obiad",
+   "dish": {
+    "id": "372059",
+    "title": "Kurczak zapiekany z mozzarellą i ananasem, purée ziemniaczane z groszkiem, surówka z kapusty",
+    "kcal": 600,
+    "kcalApprox": true,
+    "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/SB4-O-1.webp",
+    "rating": "",
+    "tags": [],
+    "ingredients": "filet z piersi kurczaka, ziemniaki, biała kapusta, zielony groszek, ser mozzarella, ananas konserwowy, marchew, mleko UHT 0,5%, majonez, cebula, jogurt naturalny, chrzan, sok cytrynowy NFC, koperek, przyprawy",
+    "nutrition": {
+     "Białko": "62,8 g",
+     "Tłuszcze": "16,6 g",
+     "w tym kwasy nasycone": "6,3 g",
+     "Węglowodany": "44,7 g",
+     "w tym cukry": "12,4 g",
+     "Błonnik": "10,8 g",
+     "Sól": "1,62 g"
+    },
+    "allergens": "jaja, mleko, gorczyca, dwutlenek siarki i siarczyny",
+    "attributes": [
+     {
+      "id": "8",
+      "code": "BG",
+      "name": "bez glutenu",
+      "nameEn": "Gluten-free",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/339_atrybut-8_0edb4ccf.png"
+     },
+     {
+      "id": "12",
+      "code": "HP",
+      "name": "wysokobiałkowy",
+      "nameEn": "High-protein",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+     }
+    ]
+   },
+   "stars": 0,
+   "note": "",
+   "ratable": true,
+   "editableUntil": null
+  },
+  {
+   "itemId": "70004164",
+   "label": "Podwieczorek",
+   "dish": {
+    "id": "372083",
+    "title": "Mini croissanty z konfiturą daktylowo-figową",
+    "kcal": 240,
+    "kcalApprox": true,
+    "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/003/082/2_s_1_1772448695.webp",
+    "rating": "",
+    "tags": [],
+    "ingredients": "mini croissant, napój migdałowy, konfitura figowa, pasta daktylowa, sok cytrynowy NFC, przyprawy",
+    "nutrition": {
+     "Białko": "3,7 g",
+     "Tłuszcze": "8,6 g",
+     "w tym kwasy nasycone": "4,2 g",
+     "Węglowodany": "36,1 g",
+     "w tym cukry": "19,8 g",
+     "Błonnik": "2,5 g",
+     "Sól": "0,54 g"
+    },
+    "allergens": "zboża zawierające gluten, jaja, orzechy",
+    "attributes": [
+     {
+      "id": "9",
+      "code": "BL",
+      "name": "bez laktozy",
+      "nameEn": "Lactose-free",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/340_atrybut-9_eb343c47.png"
+     },
+     {
+      "id": "11",
+      "code": "BM",
+      "name": "bez mięsa",
+      "nameEn": "Meat-free",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+     }
+    ]
+   },
+   "stars": 0,
+   "note": "",
+   "ratable": true,
+   "editableUntil": null
+  },
+  {
+   "itemId": "70004165",
+   "label": "Kolacja",
+   "dish": {
+    "id": "372132",
+    "title": "Quesadilla z cukinią, kukurydzą, papryką, cheddarem i salsą pomidorową",
+    "kcal": 500,
+    "kcalApprox": true,
+    "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/SB4-K-5.webp",
+    "rating": "",
+    "tags": [],
+    "ingredients": "pomidory krojone, tortilla pszenna, cukinia, papryka czerwona, kukurydza konserwowa, ser cheddar, cebula czerwona, koncentrat pomidorowy, papryka zielona, papryka jalapeno konserwowa, olej rzepakowy, kolendra, roszponka, ocet spirytusowy, cukier, przyprawy",
+    "nutrition": {
+     "Białko": "19,0 g",
+     "Tłuszcze": "19,4 g",
+     "w tym kwasy nasycone": "6,4 g",
+     "Węglowodany": "60,1 g",
+     "w tym cukry": "15,5 g",
+     "Błonnik": "5,3 g",
+     "Sól": "2,29 g"
+    },
+    "allergens": "zboża zawierające gluten, mleko",
+    "attributes": [
+     {
+      "id": "4",
+      "code": "BJ",
+      "name": "bez jaj",
+      "nameEn": "Egg-free",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+     },
+     {
+      "id": "11",
+      "code": "BM",
+      "name": "bez mięsa",
+      "nameEn": "Meat-free",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+     },
+     {
+      "id": "18",
+      "code": "KL",
+      "name": "zawiera kolendrę",
+      "nameEn": "Contains coriander",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/350_atrybut-18_7369f3ef.png"
+     }
+    ]
+   },
+   "stars": 0,
+   "note": "",
+   "ratable": true,
+   "editableUntil": null
+  },
+  {
+   "itemId": "70004166",
+   "label": "Przekąska",
+   "dish": {
+    "id": "372139",
+    "title": "Proteinowy pudding kokosowy z kaszy manny z frużeliną wiśniową",
+    "kcal": 240,
+    "kcalApprox": true,
+    "imageSrc": "https://cdn.wygodnadieta.pl/meal_photo/import/menu01/SB4-D-1.webp",
+    "rating": "",
+    "tags": [],
+    "ingredients": "mleko UHT 0,5%, wiśnie, mleczko kokosowe, kasza manna, koncentrat białek serwatkowych o smaku waniliowym, cukier wanilinowy, wiórki kokosowe, cukier żelujący",
+    "nutrition": {
+     "Białko": "12,5 g",
+     "Tłuszcze": "7,8 g",
+     "w tym kwasy nasycone": "6,3 g",
+     "Węglowodany": "31,0 g",
+     "w tym cukry": "18,6 g",
+     "Błonnik": "1,7 g",
+     "Sól": "0,20 g"
+    },
+    "allergens": "zboża zawierające gluten, mleko",
+    "attributes": [
+     {
+      "id": "4",
+      "code": "BJ",
+      "name": "bez jaj",
+      "nameEn": "Egg-free",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/344_atrybut-4_25d76ea7.png"
+     },
+     {
+      "id": "11",
+      "code": "BM",
+      "name": "bez mięsa",
+      "nameEn": "Meat-free",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/348_atrybut-11_6200df1b.png"
+     },
+     {
+      "id": "12",
+      "code": "HP",
+      "name": "wysokobiałkowy",
+      "nameEn": "High-protein",
+      "iconUrl": "https://cdn.wygodnadieta.pl/web/005/349_atrybut-12_18de785c.png"
+     }
+    ]
+   },
+   "stars": 0,
+   "note": "",
+   "ratable": false,
+   "editableUntil": null
+  }
+ ]
+}

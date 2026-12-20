@@ -1,4 +1,4 @@
-//! Test odczytu na żywym koncie: WD_SESSION=<wdsession> cargo run --example live_read
+//! Test odczytu na żywym koncie (tylko odczyt): WD_SESSION=<wd_session> cargo run --example live_read
 use wd_core::{cutoff, WdClient};
 
 #[tokio::main]
@@ -13,8 +13,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let m = c.day_menu(d.date, &d.pid).await?;
         let n = m.as_ref().map(|m| m.chosen_count()).unwrap_or(0);
         let total = m.as_ref().map(|m| m.meals.len()).unwrap_or(0);
-        println!("{} {:<12} flaga={} wybrane {n}/{total} termin={}", d.date, d.weekday, d.server_flag as u8,
-            cutoff::deadline(d.date, &o).with_timezone(&chrono_tz::Europe::Warsaw).format("%a %d.%m %H:%M"));
+        let variants: usize = m.as_ref().map(|m| m.meals.iter().map(|x| x.variants.len()).sum()).unwrap_or(0);
+        println!(
+            "{} {:<12} flaga={} wybrane {n}/{total} wariantów {variants} termin={}",
+            d.date,
+            d.weekday,
+            d.server_flag as u8,
+            cutoff::day_deadline(d, &o).with_timezone(&chrono_tz::Europe::Warsaw).format("%a %d.%m %H:%M")
+        );
+    }
+    let mine = c.my_menu(&[]).await?;
+    for d in &mine {
+        let rated = d.meals.iter().filter(|m| m.rating.as_ref().is_some_and(|r| r.rating > 0)).count();
+        let open = d.meals.iter().filter(|m| m.rating.as_ref().is_some_and(|r| r.editable)).count();
+        println!("dostawa {}: dań {}, ocenionych {rated}, do oceny {open}", d.date, d.meals.len());
     }
     println!("sesja: {}", c.session_cookie().is_some());
     Ok(())

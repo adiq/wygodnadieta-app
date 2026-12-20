@@ -4,15 +4,16 @@ Aplikacja na Windows, która pilnuje wyboru menu w [Wygodnej Diecie](https://www
 Działa w tle w zasobniku systemowym, przypomina przed terminem wyboru i pozwala wybierać dania (ze zdjęciami, kcal,
 makro, alergenami i składem), oceniać to, co przyjechało, oraz przenosić dni dostawy - bez wchodzenia na stronę.
 
-> Nieoficjalne narzędzie. Korzysta z tych samych endpointów co panel klienta (brak publicznego API).
+> Nieoficjalne narzędzie. Korzysta z tego samego API co panel klienta na stronie (od wersji 0.2.1 - z nowego
+> panelu uruchomionego w grudniu 2026).
 
 ## Co potrafi
 
 - **Lista dni dostawy** z trzema wskaźnikami na każdy dzień:
-  - **X/6 posiłków** z wybranym daniem (z `/flexmenu/menu`),
-  - **flaga serwera** (`data-flex-changed-date` z panelu - ustawia się po pierwszym zapisie, samo otwarcie menu jej nie zmienia),
+  - **X/6 posiłków** z wybranym daniem,
+  - **flaga serwera** (panel oznacza dzień jako „menu wybrane”),
   - **stan lokalny** (oglądane / zmieniane w aplikacji, „zostaw domyślne”).
-- **Termin wyboru** liczony jak w panelu (2 dni robocze wstecz, bez niedziel, do 16:00) z odliczaniem.
+- **Termin wyboru** prosto z panelu (także nietypowe terminy przed świętami) z odliczaniem.
 - **Wybór dania jednym kliknięciem** - zapis od razu, potem automatyczne przejście do kolejnego posiłku.
 - **Przeniesienie dnia**: kalendarz → podgląd skutków (symulacja serwera, wpływ na cenę) → potwierdzenie → weryfikacja.
 - **Powiadomienia Windows** z przyciskami „Wybierz menu” / „Za godzinę”:
@@ -23,7 +24,7 @@ makro, alergenami i składem), oceniać to, co przyjechało, oraz przenosić dni
   - codzienne podsumowanie.
 - **Dane zapisane lokalnie**: menu każdego dnia (wszystkie warianty) i zdjęcia dań trafiają na dysk. Podgląd działa
   bez sieci i po terminie wyboru, kiedy panel menu dnia już nie zwraca; minione dni są w sekcji „Historia”.
-- **Oceny dań** jak na stronie „Twoje menu”: gwiazdki 1-5 i uwagi do 200 znaków dla dań z dostawy
+- **Oceny dań** jak w panelu: gwiazdki 1-5 i uwagi do 200 znaków dla dań z dostawy
   (panel przyjmuje oceny przez kilka dni po dostawie).
 - **Aktualizacje z GitHuba**: aplikacja sprawdza nowe wydania i po kliknięciu pobiera instalator, weryfikuje go
   i instaluje.
@@ -37,17 +38,17 @@ makro, alergenami i składem), oceniać to, co przyjechało, oraz przenosić dni
 Aplikacja **nie może** anulować zamówienia ani zmienić diety, adresu, preferencji czy koszyka.
 Każde żądanie przechodzi przez `wd-core/src/guard.rs`:
 
-1. **Allowlist** - dozwolone są wyłącznie: odczyt zamówień i menu, logowanie, `/flexmenu/change_meal`,
-   `/pl/konto/przenies_dzien` (symulacja i potwierdzenie) oraz `/konto/change_rating` (ocena dania: tylko znane pola,
-   ocena 1-5, liczbowe identyfikatory).
-2. **Blocklist** słów w URL i treści (`anuluj`, `cancel`, `zmien`, `koszyk`, `cart`, `reorder`, …) - niezależna druga warstwa.
+1. **Allowlist** - dozwolone są wyłącznie: logowanie, odczyt zamówień, menu i ocen, wybór dania
+   (`menu/selection`), przeniesienie jednego dnia (`sets/reschedule`: podgląd albo zapis bez zgody na dopłatę)
+   i ocena dania (`ratings/day`). Każdy zapis ma sprawdzaną treść: przechodzą tylko znane pola o poprawnym kształcie.
+2. **Blocklist** słów w adresie i treści (`cancel`, `pay`, `address`, `sets/diet`, `cart`, `password`, …) - niezależna druga warstwa.
 3. Przeniesienie dnia wymaga wcześniejszej symulacji tych samych dni; po operacji zamówienia są pobierane ponownie
    i porównywane (liczba zamówień, statusy, liczba dni, dni źródłowy/docelowy). Każda niezgodność **blokuje zapisy** do restartu.
-4. Wybór dania jest weryfikowany ponownym odczytem menu, a ocena - ponownym odczytem strony „Twoje menu”.
-5. Zdjęcia dań też idą przez allowlistę (protokół `wdimg` w aplikacji), nie bezpośrednio z okna.
+4. Wybór dania jest weryfikowany ponownym odczytem menu, a ocena - ponownym odczytem dań z dostawy.
+5. Zdjęcia dań też idą przez allowlistę (protokół `wdimg` w aplikacji, tylko obrazki z CDN serwisu), nie bezpośrednio z okna.
 
-Testy (`cargo test` w `src-tauri/wd-core`) sprawdzają m.in., że `/pl/konto/anuluj_zamowienie` i pozostałe
-niebezpieczne ścieżki są odrzucane.
+Testy (`cargo test` w `src-tauri/wd-core`) sprawdzają m.in., że zmiana diety, adresu, płatności, dodatków
+i pozostałe niebezpieczne ścieżki są odrzucane.
 
 ## Instalacja
 
@@ -62,7 +63,7 @@ Wszystko leży w katalogu konfiguracji aplikacji (`%APPDATA%\pl.wygodnareminder.
 |---|---|
 | `cache.json` | ostatnia lista zamówień i dni oraz okno wyboru - z tego aplikacja startuje, zanim odpowie panel |
 | `menus/RRRR-MM-DD_zamówienie_produkt.json` | pełne menu dnia (wszystkie warianty), zapisywane przy każdym odświeżeniu, dopóki panel je zwraca |
-| `mymenu.json` | dania z dostawy i oceny ze strony „Twoje menu” |
+| `mymenu.json` | dania z dostawy i oceny |
 | `photos/` | zdjęcia dań i ikony atrybutów |
 | `state.json`, `settings.json` | stan lokalny dni (oglądane, wysłane przypomnienia) i ustawienia |
 
@@ -106,7 +107,7 @@ Odczyt na żywym koncie (tylko odczyt):
 
 ```bash
 cd src-tauri/wd-core
-WD_SESSION=<wartość ciasteczka wdsession> cargo run --example live_read
+WD_SESSION=<wartość ciasteczka wd_session> cargo run --example live_read
 ```
 
 ## Struktura
@@ -118,8 +119,9 @@ src/                      UI (SvelteKit SPA, Svelte 5)
 src-tauri/
   src/                    zasobnik, harmonogram przypomnień, toasty, komendy, Menedżer poświadczeń,
                           archiwum na dysku (archive), aktualizacje (update)
-  wd-core/                klient panelu: guard, client, parse, cutoff; czysta logika: progi przypomnień (schedule),
-                          składanie menu z dostawą (compose), wydania (release) + testy na zanonimizowanych fixture'ach
+  wd-core/                klient panelu: guard, client, parse (odpowiedzi JSON), cutoff; czysta logika: progi
+                          przypomnień (schedule), składanie menu z dostawą (compose), wydania (release)
+                          + testy na zanonimizowanych odpowiedziach API
 docs/research.md          mapa endpointów panelu i wyniki researchu
 design/                   ikona (SVG) i skrypt renderujący PNG
 ```

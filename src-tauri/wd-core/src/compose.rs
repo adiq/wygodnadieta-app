@@ -1,5 +1,5 @@
 //! Składanie menu dnia z dwóch źródeł: menu z panelu / archiwum (wszystkie warianty)
-//! oraz strony „Twoje menu” (to, co faktycznie jest w dostawie, i oceny).
+//! oraz dań z dostawy (to, co faktycznie przyjechało, i oceny).
 
 use crate::models::*;
 use chrono::NaiveDate;
@@ -35,13 +35,14 @@ fn variant_from(m: &MyMeal, slot: Option<RatingSlot>) -> Variant {
         sugar: m.sugar,
         salt: m.salt,
         allergens: m.allergens.clone(),
-        attributes: vec![],
+        attributes: m.attributes.clone(),
         active: true,
         preferred: false,
         reheat: m.reheat,
         photo_version: None,
         rating: None,
         full_name: None,
+        image: m.image.clone(),
         my_rating: slot,
     }
 }
@@ -55,7 +56,8 @@ pub fn compose(base: Option<DayMenu>, my: Option<(&MyMenuDay, bool)>, date: Naiv
     let Some((my, live)) = my else { return base };
     let slot_of = |m: &MyMeal| {
         m.rating.clone().map(|mut r| {
-            r.editable = live;
+            // Oceniać można tylko dzień świeżo pobrany z panelu i tylko dania, które panel na to pozwala.
+            r.editable = live && r.editable;
             r
         })
     };
@@ -126,6 +128,8 @@ mod tests {
                 composition: None,
                 reheat: false,
                 rating: None,
+                image: None,
+                attributes: vec![],
             },
             None,
         );
@@ -153,11 +157,14 @@ mod tests {
                 menu_name_id: id.into(),
                 product_id: "327".into(),
                 designation_id: "1".into(),
-                modified: "1".into(),
+                modified: String::new(),
+                item_id: "9".into(),
                 rating: 0,
                 comment: String::new(),
                 editable: true,
             }),
+            image: None,
+            attributes: vec![],
         }
     }
 
