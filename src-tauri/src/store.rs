@@ -110,6 +110,57 @@ impl LocalState {
     }
 }
 
+/// Komunikaty z panelu i to, które z nich użytkownik już widział w aplikacji.
+/// „Widziane” trzymamy tylko lokalnie - aplikacja niczego nie zamyka po stronie serwisu.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct NoticeStore {
+    pub notices: Vec<wd_core::Notice>,
+    /// Komunikaty od autorów aplikacji (z repozytorium na GitHubie).
+    pub app: Vec<wd_core::release::AppNotice>,
+    pub seen: std::collections::BTreeSet<String>,
+}
+
+impl NoticeStore {
+    pub fn is_unread(&self, n: &wd_core::Notice) -> bool {
+        !n.dismissed && !self.seen.contains(&n.id)
+    }
+
+    /// Komunikaty od autorów, które dotyczą tej wersji aplikacji.
+    pub fn app_current(&self) -> impl Iterator<Item = &wd_core::Notice> {
+        self.app.iter().filter(|n| n.applies_to(env!("CARGO_PKG_VERSION"))).map(|n| &n.notice)
+    }
+
+    pub fn unread(&self) -> usize {
+        self.notices.iter().chain(self.app_current()).filter(|n| self.is_unread(n)).count()
+    }
+
+    pub fn replace_app(&mut self, fetched: Vec<wd_core::release::AppNotice>) -> bool {
+        let changed = self.app != fetched;
+        self.app = fetched;
+        changed
+    }
+
+    /// Podmienia listę na świeżo pobraną; zwraca `true`, gdy coś się zmieniło.
+    pub fn replace(&mut self, fetched: Vec<wd_core::Notice>) -> bool {
+        // Znaczniki „widziane” zostają także dla komunikatów spoza pierwszej strony historii.
+        if self.seen.len() > 500 {
+            self.seen.retain(|id| id.starts_with("app:") || fetched.iter().any(|n| &n.id == id));
+        }
+        let changed = self.notices != fetched;
+        self.notices = fetched;
+        changed
+    }
+
+    /// Oznacza wszystko jako widziane; zwraca `true`, gdy coś było nieprzeczytane.
+    pub fn mark_seen(&mut self) -> bool {
+        let ids: Vec<String> = self.notices.iter().chain(self.app_current()).filter(|n| self.is_unread(n)).map(|n| n.id.clone()).collect();
+        let any = !ids.is_empty();
+        self.seen.extend(ids);
+        any
+    }
+}
+
 /// Zapisane lokalnie dni ze strony „Twoje menu” (dania z dostawy i oceny).
 /// Strona pokazuje tylko kilkanaście dni, więc starsze trzymamy sami.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

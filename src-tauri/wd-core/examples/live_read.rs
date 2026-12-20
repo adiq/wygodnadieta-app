@@ -28,6 +28,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let open = d.meals.iter().filter(|m| m.rating.as_ref().is_some_and(|r| r.editable)).count();
         println!("dostawa {}: dań {}, ocenionych {rated}, do oceny {open}", d.date, d.meals.len());
     }
+    for n in c.notices().await? {
+        println!("komunikat {} [{}] zamknięty={} znaków={}", n.id, n.title, n.dismissed, n.text.chars().count());
+    }
     println!("sesja: {}", c.session_cookie().is_some());
     Ok(())
 }

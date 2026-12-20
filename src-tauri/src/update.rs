@@ -11,7 +11,8 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::time::Duration;
 
-pub use wd_core::release::{is_newer, Asset, Release, API, REPO};
+pub use wd_core::release::{is_newer, AppNotice, Asset, Release, API, REPO};
+use wd_core::release::{parse_app_notices, APP_NOTICES_URL, MAX_APP_NOTICES_BYTES};
 use wd_core::release::parse_release;
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -61,6 +62,22 @@ pub async fn latest_release() -> Result<Release, CheckError> {
     }
     let v: serde_json::Value = resp.json().await.map_err(|e| CheckError::Other(e.to_string()))?;
     parse_release(&v).ok_or_else(|| CheckError::Other("Nie rozpoznano odpowiedzi GitHuba.".into()))
+}
+
+/// Komunikaty od autorów aplikacji: `notices.json` z gałęzi `main` repozytorium.
+pub async fn app_notices() -> Result<Vec<AppNotice>, String> {
+    let resp = client()?.get(APP_NOTICES_URL).timeout(Duration::from_secs(15)).send().await.map_err(|e| e.to_string())?;
+    if resp.status().as_u16() == 404 {
+        return Ok(Vec::new());
+    }
+    if !resp.status().is_success() {
+        return Err(format!("kod {}", resp.status().as_u16()));
+    }
+    let body = resp.bytes().await.map_err(|e| e.to_string())?;
+    if body.len() > MAX_APP_NOTICES_BYTES {
+        return Err("plik komunikatów jest za duży".into());
+    }
+    parse_app_notices(&String::from_utf8_lossy(&body)).ok_or_else(|| "nie rozpoznano pliku komunikatów".into())
 }
 
 pub fn sha256_hex(bytes: &[u8]) -> String {
@@ -118,6 +135,13 @@ mod tests {
 #[cfg(test)]
 mod live {
     use super::*;
+
+    #[tokio::test]
+    #[ignore]
+    async fn app_notices_file() {
+        let list = app_notices().await.unwrap();
+        println!("komunikaty aplikacji: {}", list.len());
+    }
 
     /// Ręczny test na żywym GitHubie: `cargo test --lib live -- --ignored --nocapture`
     #[tokio::test]

@@ -29,6 +29,8 @@ makro, alergenami i składem), oceniać to, co przyjechało, oraz przenosić dni
   bez sieci i po terminie wyboru, kiedy panel menu dnia już nie zwraca; minione dni są w sekcji „Historia”.
 - **Oceny dań** jak w panelu: gwiazdki 1-5 i uwagi do 200 znaków dla dań z dostawy
   (panel przyjmuje oceny przez kilka dni po dostawie).
+- **Komunikaty** z panelu (np. zmiany dostaw przed świętami) i od autorów aplikacji: bez wyskakujących okienek,
+  nowe sygnalizuje tylko pulsująca kropka przy dzwonku w oknie.
 - **Aktualizacje z GitHuba**: aplikacja sprawdza nowe wydania i po kliknięciu pobiera instalator, weryfikuje go
   i instaluje.
 - **Praca w tle**: autostart z Windows (bez okna), zamknięcie okna chowa aplikację do zasobnika, ikona z czerwoną
@@ -41,7 +43,7 @@ makro, alergenami i składem), oceniać to, co przyjechało, oraz przenosić dni
 Aplikacja **nie może** anulować zamówienia ani zmienić diety, adresu, preferencji czy koszyka.
 Każde żądanie przechodzi przez `wd-core/src/guard.rs`:
 
-1. **Allowlist** - dozwolone są wyłącznie: logowanie, odczyt zamówień, menu i ocen, wybór dania
+1. **Allowlist** - dozwolone są wyłącznie: logowanie, odczyt zamówień, menu, ocen i komunikatów, wybór dania
    (`menu/selection`), przeniesienie jednego dnia (`sets/reschedule`: podgląd albo zapis bez zgody na dopłatę)
    i ocena dania (`ratings/day`). Każdy zapis ma sprawdzaną treść: przechodzą tylko znane pola o poprawnym kształcie.
 2. **Blocklist** słów w adresie i treści (`cancel`, `pay`, `address`, `sets/diet`, `cart`, `password`, …) - niezależna druga warstwa.
@@ -72,6 +74,7 @@ Wszystko leży w katalogu konfiguracji aplikacji (`%APPDATA%\pl.wygodnareminder.
 | `cache.json` | ostatnia lista zamówień i dni oraz okno wyboru - z tego aplikacja startuje, zanim odpowie panel |
 | `menus/RRRR-MM-DD_zamówienie_produkt.json` | pełne menu dnia (wszystkie warianty), zapisywane przy każdym odświeżeniu, dopóki panel je zwraca |
 | `mymenu.json` | dania z dostawy i oceny |
+| `notices.json` | komunikaty z panelu i od autorów oraz to, które już widziałeś (tylko lokalnie - aplikacja nie zamyka komunikatów w panelu) |
 | `photos/` | zdjęcia dań i ikony atrybutów |
 | `state.json`, `settings.json` | stan lokalny dni (oglądane, wysłane przypomnienia) i ustawienia |
 
@@ -86,6 +89,32 @@ uruchamia go i zamyka się. Nic nie instaluje się bez kliknięcia.
 
 Zapytania idą bez logowania i wyłącznie do `api.github.com` (publiczne API, limit 60 zapytań na godzinę na adres IP).
 Automatyczne sprawdzanie można wyłączyć w Ustawienia → Aktualizacje.
+
+## Komunikaty od autorów
+
+Aplikacja przy każdym odświeżeniu pobiera [`notices.json`](notices.json) z gałęzi `main` tego repozytorium
+(`raw.githubusercontent.com`, bez logowania) i pokazuje wpisy przy dzwonku, obok komunikatów z panelu.
+Działa to niezależnie od panelu, więc da się ostrzec użytkowników także wtedy, gdy serwis zmieni API
+i aplikacja przestanie działać. Żeby dodać komunikat, dopisz wpis i wypchnij na `main` (GitHub odświeża plik w ok. 5 minut):
+
+```json
+{
+  "notices": [
+    {
+      "id": "2026-12-20-nowy-panel",
+      "title": "Zaktualizuj aplikację",
+      "text": "Wersje do 0.2.0 przestały działać po zmianie panelu.\n\nZainstaluj najnowszą wersję.",
+      "published_at": "2026-12-20T18:00:00+01:00",
+      "max_version": "0.2.0"
+    }
+  ]
+}
+```
+
+- `id` - stały i unikalny; po nim aplikacja pamięta, że komunikat był już widziany (zmiana `id` pokaże go ponownie).
+- `text` - zwykły tekst (bez HTML i linków do kliknięcia), `\n\n` rozdziela akapity; do 4000 znaków, tytuł do 200.
+- `min_version`, `max_version` - opcjonalny zakres wersji aplikacji (włącznie), których komunikat dotyczy.
+- Usunięcie wpisu z pliku usuwa go z aplikacji. Komunikaty obsługują wersje od 0.2.2.
 
 ## Wydanie wersji
 

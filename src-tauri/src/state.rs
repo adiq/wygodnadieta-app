@@ -89,7 +89,19 @@ pub struct Overview {
     pub next_deadline: Option<DateTime<Utc>>,
     /// Dania z dostawy, które można ocenić, a nie mają jeszcze oceny.
     pub rate_pending: usize,
+    /// Komunikaty z panelu, których użytkownik jeszcze nie otworzył w aplikacji.
+    pub notices_unread: usize,
     pub refreshing: bool,
+}
+
+/// Komunikat z panelu razem z lokalnym znacznikiem „nowy”.
+#[derive(Debug, Clone, Serialize)]
+pub struct NoticeView {
+    #[serde(flatten)]
+    pub notice: wd_core::Notice,
+    pub unread: bool,
+    /// `panel` - komunikat z wygodnadieta.pl, `app` - od autorów aplikacji.
+    pub source: &'static str,
 }
 
 /// Surowe dane z ostatniego odświeżenia (status liczony na bieżąco, bo czas płynie).
@@ -119,6 +131,7 @@ pub struct AppState {
     pub local: Mutex<LocalState>,
     pub snapshot: Mutex<Snapshot>,
     pub my_menu: Mutex<MyMenuStore>,
+    pub notices: Mutex<store::NoticeStore>,
     pub last_error: Mutex<Option<String>>,
     pub last_attempt: Mutex<Option<Instant>>,
     pub offline: AtomicBool,
@@ -190,6 +203,7 @@ impl AppState {
             settings: Mutex::new(files.load("settings.json")),
             local: Mutex::new(files.load("state.json")),
             my_menu: Mutex::new(files.load("mymenu.json")),
+            notices: Mutex::new(files.load("notices.json")),
             files,
             snapshot: Mutex::new(Snapshot { at: cached.at, page: cached.page, options: cached.options, menus }),
             last_error: Mutex::new(None),
@@ -254,7 +268,17 @@ impl AppState {
         let _g = self.refresh_lock.lock().await;
         self.refreshing.store(true, Ordering::Relaxed);
         *self.last_attempt.lock().unwrap() = Some(Instant::now());
-        let res = self.refresh_inner().await;
+        // Komunikaty od autorów idą osobno - mają dotrzeć także wtedy, gdy panel nie odpowiada.
+        let (res, app_notices) = tokio::join!(self.refresh_inner(), crate::update::app_notices());
+        match app_notices {
+            Ok(list) => {
+                let mut store = self.notices.lock().unwrap();
+                if store.replace_app(list) {
+                    self.files.save("notices.json", &*store);
+                }
+            }
+            Err(e) => log::warn!("nie udało się pobrać komunikatów aplikacji: {e}"),
+        }
         self.refreshing.store(false, Ordering::Relaxed);
         match &res {
             Ok(()) => {
@@ -321,6 +345,17 @@ impl AppState {
             log::warn!("nie udało się pobrać dań z dostawy i ocen: {e}");
         }
 
+        // Komunikaty z panelu - też opcjonalne, pokazywane dyskretnie przy dzwonku.
+        match self.client.notices().await {
+            Ok(list) => {
+                let mut store = self.notices.lock().unwrap();
+                if store.replace(list) {
+                    self.files.save("notices.json", &*store);
+                }
+            }
+            Err(e) => log::warn!("nie udało się pobrać komunikatów: {e}"),
+        }
+
         self.with_local(|l| l.prune(today));
         self.files.save("cache.json", &CachedSnapshot { at: Some(now), page: Some(page.clone()), options: options.clone() });
         *self.snapshot.lock().unwrap() = Snapshot { at: Some(now), page: Some(page), options, menus };
@@ -347,6 +382,24 @@ impl AppState {
         store.merge(days, Utc::now());
         self.files.save("mymenu.json", &*store);
         Ok(())
+    }
+
+    /// Komunikaty z panelu, od najnowszego.
+    pub fn notice_list(&self) -> Vec<NoticeView> {
+        let store = self.notices.lock().unwrap();
+        let view = |n: &wd_core::Notice, source| NoticeView { unread: store.is_unread(n), notice: n.clone(), source };
+        let mut list: Vec<NoticeView> =
+            store.app_current().map(|n| view(n, "app")).chain(store.notices.iter().map(|n| view(n, "panel"))).collect();
+        list.sort_by(|a, b| b.notice.published_at.cmp(&a.notice.published_at));
+        list
+    }
+
+    /// Użytkownik otworzył listę komunikatów - gasimy znacznik przy dzwonku (tylko lokalnie).
+    pub fn mark_notices_seen(&self) {
+        let mut store = self.notices.lock().unwrap();
+        if store.mark_seen() {
+            self.files.save("notices.json", &*store);
+        }
     }
 
     /// Raz dziennie usuwa dane starsze niż ustawiony limit historii.
@@ -777,6 +830,7 @@ impl AppState {
             pending_count: pending.len(),
             next_deadline: pending.iter().filter_map(|d| d.deadline).min(),
             rate_pending,
+            notices_unread: self.notices.lock().unwrap().unread(),
             days,
             past,
             refreshing: self.refreshing.load(Ordering::Relaxed),

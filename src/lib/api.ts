@@ -1,4 +1,4 @@
-import type { DayMenu, MoveResult, MoveSimulation, Overview, Settings, StorageInfo, UpdateInfo } from './types';
+import type { DayMenu, MoveResult, MoveSimulation, Notice, Overview, Settings, StorageInfo, UpdateInfo } from './types';
 
 /** W aplikacji Tauri - prawdziwy backend; w zwykłej przeglądarce - dane testowe (podgląd UI). */
 export const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
@@ -33,7 +33,9 @@ export const api = {
   storageInfo: () => call<StorageInfo>('storage_info'),
   updateStatus: () => call<UpdateInfo>('update_status'),
   checkUpdate: () => call<UpdateInfo>('check_update'),
-  installUpdate: () => call<void>('install_update')
+  installUpdate: () => call<void>('install_update'),
+  notices: () => call<Notice[]>('get_notices'),
+  markNoticesSeen: () => call<Overview>('mark_notices_seen')
 };
 
 export async function on<T>(event: string, cb: (payload: T) => void): Promise<() => void> {
@@ -42,8 +44,8 @@ export async function on<T>(event: string, cb: (payload: T) => void): Promise<()
   return listen<T>(event, (e) => cb(e.payload));
 }
 
-export async function openPanel() {
-  const url = 'https://www.wygodnadieta.pl/pl/panel/moje-diety';
+export async function openPanel(page = 'moje-diety') {
+  const url = `https://www.wygodnadieta.pl/pl/panel/${page}`;
   if (isTauri) {
     const { openUrl } = await import('@tauri-apps/plugin-opener');
     await openUrl(url);

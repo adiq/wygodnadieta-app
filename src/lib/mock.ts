@@ -2,7 +2,7 @@
 import menuSelected from './mock/menu-selected.json';
 import menuEmpty from './mock/menu-empty.json';
 import orders from './mock/orders.json';
-import type { DayMenu, DayStatus, Overview, RatingSlot, Settings, UpdateInfo } from './types';
+import type { DayMenu, DayStatus, Notice, Overview, RatingSlot, Settings, UpdateInfo } from './types';
 import { toYmd, ymd } from './format';
 
 const params = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
@@ -139,6 +139,7 @@ function overview(): Overview {
     orders: (orders as any).orders,
     days: noCreds ? [] : days,
     past: noCreds ? [] : past,
+    notices_unread: noCreds ? 0 : notices.filter((n) => n.unread).length,
     rate_pending: noCreds ? 0 : [...days, ...past].reduce((n, d) => n + d.rate_total - d.rate_done, 0),
     pending_count: noCreds ? 0 : pending.length,
     next_deadline: pending.map((d) => d.deadline!).sort()[0] ?? null,
@@ -169,6 +170,25 @@ let update: UpdateInfo = {
   error: null,
   can_install: params.has('update')
 };
+
+/** ?nonotices - brak nowych komunikatów */
+const notices: Notice[] = [
+  {
+    id: 'app:przyklad', source: 'app', unread: !params.has('nonotices'), dismissed: false, published_at: '2026-12-02T08:00:00Z',
+    title: 'Zaktualizuj aplikację',
+    text: 'Serwis wygodnadieta.pl zmienił panel klienta. Wersje do 0.2.0 przestały działać - zainstaluj najnowszą wersję.'
+  },
+  {
+    id: '15', source: 'panel', unread: !params.has('nonotices'), dismissed: false, published_at: '2026-12-01T16:33:00Z',
+    title: 'Dostawy w okresie świątecznym',
+    text: 'Dostawa zestawów na 24, 25 i 26 grudnia odbędzie się w środę 23.12.\n\nUwaga: termin wyboru menu na te dni mija w poniedziałek o 16:00.'
+  },
+  {
+    id: '14', source: 'panel', unread: false, dismissed: true, published_at: '2026-11-10T09:00:00Z',
+    title: '11 listopada',
+    text: 'W dniu 11.11 nie realizujemy dostaw. Zestaw na ten dzień dostarczymy dzień wcześniej.'
+  }
+];
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -225,6 +245,11 @@ export async function mockInvoke(cmd: string, a: any = {}): Promise<unknown> {
       slot.comment = a.comment;
       return clone(m);
     }
+    case 'get_notices':
+      return clone(notices);
+    case 'mark_notices_seen':
+      notices.forEach((n) => (n.unread = false));
+      return overview();
     case 'test_notification':
       return null;
     case 'storage_info':

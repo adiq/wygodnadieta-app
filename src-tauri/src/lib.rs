@@ -106,6 +106,8 @@ pub fn run() {
             commands::save_credentials,
             commands::clear_credentials,
             commands::take_pending_navigation,
+            commands::get_notices,
+            commands::mark_notices_seen,
         ])
         .build(tauri::generate_context!())
         .expect("błąd uruchamiania aplikacji");

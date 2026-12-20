@@ -31,6 +31,7 @@ Zdjęcia dań i ikony leżą na `https://cdn.wygodnadieta.pl` i nie wymagają se
 | R6 | `GET /api/account/diets/{id}/ratings/pending` | Dni, które można teraz ocenić (`iso`, `ratable`, `rated`, `closesAt`) - ok. 4 dni wstecz. |
 | R7 | `GET /api/account/diets/{id}/ratings/day/{data}` | Dania z dostawy danego dnia (działa także dla starszych dni): `items[]` z `itemId`, `dish`, `stars`, `note`, `ratable`. |
 | R8 | `GET /api/account/diets/{id}/days?order={zamówienie}` | Dni, na które można przenieść dostawę: `date`, `open`, `closesAt`, `deliveredOn`. |
+| R9 | `GET /api/account/notices`, `GET /api/account/notices/history` | Komunikaty: aktywne oraz historia (`id`, `title`, `html`, `publishedAt`, `dismissedAt`). Aplikacja tylko czyta i zamienia HTML na zwykły tekst; zamykanie (`POST .../notices/{id}/dismiss`) nie jest na allowliście. |
 
 **Status dnia: trzy niezależne wskaźniki**
 1. **Serwerowa flaga dnia** `daysInfo[data].menuSelected` w R3.

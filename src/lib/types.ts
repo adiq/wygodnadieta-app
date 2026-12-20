@@ -73,7 +73,19 @@ export interface Overview {
   pending_count: number;
   next_deadline: string | null;
   rate_pending: number;
+  notices_unread: number;
   refreshing: boolean;
+}
+
+/** Komunikat z panelu wygodnadieta.pl (`panel`) albo od autorów aplikacji (`app`). */
+export interface Notice {
+  id: string;
+  title: string;
+  text: string;
+  published_at: string | null;
+  dismissed: boolean;
+  unread: boolean;
+  source: 'panel' | 'app';
 }
 
 export interface Attribute {

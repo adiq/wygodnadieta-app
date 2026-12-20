@@ -225,3 +225,15 @@ pub struct MyMenuDay {
     pub diet: String,
     pub meals: Vec<MyMeal>,
 }
+
+/// Komunikat z panelu (`/api/account/notices`), np. o zmianie dnia dostawy przed świętami.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Notice {
+    pub id: String,
+    pub title: String,
+    /// Treść jako zwykły tekst (akapity rozdzielone pustą linią) - HTML z panelu nie trafia do okna.
+    pub text: String,
+    pub published_at: Option<DateTime<Utc>>,
+    /// Komunikat został już zamknięty w panelu na stronie.
+    pub dismissed: bool,
+}

@@ -432,6 +432,18 @@ impl WdClient {
         Ok(out)
     }
 
+    /// Komunikaty z panelu: aktywne i (pierwsza strona) już zamkniętych. Tylko odczyt.
+    pub async fn notices(&self) -> Result<Vec<Notice>> {
+        let mut list = parse::notices(&self.api(Method::Get, "/api/account/notices", None).await?)?;
+        for n in parse::notices(&self.api(Method::Get, "/api/account/notices/history", None).await?)? {
+            if !list.iter().any(|x| x.id == n.id) {
+                list.push(n);
+            }
+        }
+        list.sort_by(|a, b| b.published_at.cmp(&a.published_at));
+        Ok(list)
+    }
+
     // ---------- zapis ----------
 
     /// Zapisuje ocenę dania z dostawy (1-5 gwiazdek) z opcjonalnymi uwagami.

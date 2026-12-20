@@ -79,6 +79,8 @@ fn classify(method: Method, path: &str) -> Option<(Op, &'static [&'static str])>
         (Method::Get, ["auth", "session"]) => (Op::Read, &[]),
         (Method::Get, ["account", "diets"]) => (Op::Read, &[]),
         (Method::Get, ["account", "orders"]) => (Op::Read, &[]),
+        (Method::Get, ["account", "notices"]) => (Op::Read, &[]),
+        (Method::Get, ["account", "notices", "history"]) => (Op::Read, &[]),
         (Method::Get, ["account", "diets", d, "menu"]) if is_diet_id(d) => (Op::Read, &["order"]),
         (Method::Get, ["account", "diets", d, "days"]) if is_diet_id(d) => (Op::Read, &["order"]),
         (Method::Get, ["account", "diets", d, "ratings", "pending"]) if is_diet_id(d) => (Op::Read, &[]),
@@ -259,6 +261,8 @@ mod tests {
             (Method::Get, format!("{API}/auth/session"), ""),
             (Method::Get, format!("{API}/account/diets"), ""),
             (Method::Get, format!("{API}/account/orders"), ""),
+            (Method::Get, format!("{API}/account/notices"), ""),
+            (Method::Get, format!("{API}/account/notices/history"), ""),
             (Method::Get, format!("{API}/account/diets/g18-100001/menu?order=800001"), ""),
             (Method::Get, format!("{API}/account/diets/g18-100001/menu"), ""),
             (Method::Get, format!("{API}/account/diets/g18-100001/days?order=800001"), ""),
@@ -306,6 +310,10 @@ mod tests {
             (Method::Put, format!("{API}/account/diets/g18-100001/ratings"), r#"{"stars":5}"#),
             (Method::Get, format!("{API}/account/orders/800001"), ""),
             (Method::Get, format!("{API}/account/dashboard"), ""),
+            // komunikaty tylko do odczytu - aplikacja niczego nie zamyka w panelu
+            (Method::Post, format!("{API}/account/notices/14/dismiss"), ""),
+            (Method::Get, format!("{API}/account/notices/14"), ""),
+            (Method::Get, format!("{API}/account/notices/history?offset=20"), ""),
             // dozwolona ścieżka, ale zła metoda / host / schemat / query
             (Method::Post, format!("{API}/account/diets/g18-100001/menu/selection"), sel),
             (Method::Get, format!("{API}/account/diets/g18-100001/menu/selection"), ""),

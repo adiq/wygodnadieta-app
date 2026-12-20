@@ -548,6 +548,104 @@ pub fn move_preview(body: &str) -> Res<MoveSimulation> {
     })
 }
 
+// ---------- komunikaty ----------
+
+fn entity(name: &str) -> Option<char> {
+    if let Some(code) = name.strip_prefix('#') {
+        let n = match code.strip_prefix(['x', 'X']) {
+            Some(hex) => u32::from_str_radix(hex, 16).ok()?,
+            None => code.parse().ok()?,
+        };
+        return char::from_u32(n);
+    }
+    Some(match name {
+        "nbsp" => ' ',
+        "amp" => '&',
+        "lt" => '<',
+        "gt" => '>',
+        "quot" => '"',
+        "apos" => '\'',
+        "ndash" | "mdash" => '-',
+        "hellip" => '…',
+        "bdquo" => '„',
+        "rdquo" => '”',
+        "ldquo" => '“',
+        "oacute" => 'ó',
+        "Oacute" => 'Ó',
+        _ => return None,
+    })
+}
+
+/// HTML komunikatu → zwykły tekst. Znaczniki są usuwane (nic z panelu nie jest
+/// wykonywane ani renderowane jako HTML); akapity, `<br>` i `<hr>` dają nowe linie.
+pub fn plain_text(html: &str) -> String {
+    let mut out = String::new();
+    let mut rest = html;
+    while let Some(c) = rest.chars().next() {
+        if c == '<' {
+            let Some(end) = rest.find('>') else { break };
+            let tag = rest[1..end].trim().trim_start_matches('/').to_lowercase();
+            let name: String = tag.chars().take_while(|c| c.is_ascii_alphanumeric()).collect();
+            match name.as_str() {
+                "br" => out.push('\n'),
+                "p" | "div" | "hr" | "li" | "ul" | "ol" | "h1" | "h2" | "h3" | "h4" | "tr" => out.push_str("\n\n"),
+                _ => {}
+            }
+            // Zawartość skryptów i stylów pomijamy w całości.
+            if matches!(name.as_str(), "script" | "style") && !rest[1..end].trim_start().starts_with('/') {
+                let close = format!("</{name}");
+                rest = match rest[end..].to_lowercase().find(&close) {
+                    Some(i) => &rest[end + i..],
+                    None => "",
+                };
+                continue;
+            }
+            rest = &rest[end + 1..];
+        } else if c == '&' {
+            match rest[1..].find(';').filter(|i| *i <= 10).and_then(|i| entity(&rest[1..1 + i]).map(|ch| (i, ch))) {
+                Some((i, ch)) => {
+                    out.push(ch);
+                    rest = &rest[i + 2..];
+                }
+                None => {
+                    out.push('&');
+                    rest = &rest[1..];
+                }
+            }
+        } else {
+            out.push(if c == '\r' { '\n' } else { c });
+            rest = &rest[c.len_utf8()..];
+        }
+    }
+    // Porządki: spacje na brzegach linii, najwyżej jedna pusta linia z rzędu.
+    let mut lines: Vec<String> = Vec::new();
+    for line in out.lines().map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")) {
+        if line.is_empty() && lines.last().is_none_or(|l| l.is_empty()) {
+            continue;
+        }
+        lines.push(line);
+    }
+    lines.join("\n").trim().to_string()
+}
+
+/// Komunikaty z `/api/account/notices` albo `/api/account/notices/history`.
+pub fn notices(body: &str) -> Res<Vec<Notice>> {
+    let v: Value = serde_json::from_str(body)?;
+    let list = v["notices"].as_array().ok_or_else(|| ParseError::Shape("brak listy komunikatów".into()))?;
+    Ok(list
+        .iter()
+        .filter_map(|n| {
+            Some(Notice {
+                id: id(&n["id"])?,
+                title: plain_text(n["title"].as_str().unwrap_or("")),
+                text: plain_text(n["html"].as_str().unwrap_or("")),
+                published_at: n["publishedAt"].as_str().and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok()).map(|t| t.with_timezone(&chrono::Utc)),
+                dismissed: n["dismissedAt"].as_str().is_some_and(|s| !s.is_empty()),
+            })
+        })
+        .collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -576,5 +674,25 @@ mod tests {
         let paid = move_preview(r#"{"difference":"12.50","toPay":"12.50","requiresPayment":true,"valueTo":"100.00"}"#).unwrap();
         assert!(!paid.ok);
         assert_eq!(paid.price_delta, -12.5);
+    }
+
+    #[test]
+    fn notice_html_becomes_plain_text() {
+        let html = "<p>Dostawa odbędzie się <strong>w czwartek&nbsp;31.12.2026 r.</strong></p>\n<hr>\n<p><br><strong>Uwaga:</strong> termin &amp; godzina<script>alert(1)</script></p><img src=x onerror=alert(2)>";
+        assert_eq!(plain_text(html), "Dostawa odbędzie się w czwartek 31.12.2026 r.\n\nUwaga: termin & godzina");
+        assert_eq!(plain_text("a &lt;b&gt; c & d &#243; &nieznane; <a href=\"https://x\">link</a>"), "a <b> c & d ó &nieznane; link");
+        assert_eq!(plain_text("niedomknięty <znacznik"), "niedomknięty");
+    }
+
+    #[test]
+    fn parses_notices() {
+        let body = r#"{"notices":[{"id":"14","title":"2 stycznia","html":"<p>Dostawa <strong>w czwartek</strong></p>","publishedAt":"2026-12-16T17:33:47+01:00","dismissedAt":"2026-12-20T15:16:55+01:00"},{"id":15,"title":"Nowy","html":"<p>Treść</p>","publishedAt":"2026-12-20T10:00:00+01:00"}],"total":2,"hasMore":false}"#;
+        let list = notices(body).unwrap();
+        assert_eq!(list.len(), 2);
+        assert_eq!((list[0].id.as_str(), list[0].title.as_str(), list[0].text.as_str(), list[0].dismissed), ("14", "2 stycznia", "Dostawa w czwartek", true));
+        assert_eq!(list[0].published_at.unwrap().to_rfc3339(), "2026-12-16T16:33:47+00:00");
+        assert_eq!((list[1].id.as_str(), list[1].dismissed), ("15", false));
+        assert_eq!(notices(r#"{"notices":[]}"#).unwrap(), vec![]);
+        assert!(notices("[]").is_err());
     }
 }

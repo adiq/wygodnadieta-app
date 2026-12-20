@@ -8,11 +8,13 @@
   import Icon from '$lib/components/Icon.svelte';
   import LoginForm from '$lib/components/LoginForm.svelte';
   import SettingsPanel from '$lib/components/SettingsPanel.svelte';
+  import NoticesPanel from '$lib/components/NoticesPanel.svelte';
   import MoveDayDialog from '$lib/components/MoveDayDialog.svelte';
 
   let ov = $state<Overview | null>(null);
   let selected = $state<string | null>(null);
   let settingsOpen = $state(false);
+  let noticesOpen = $state(false);
   let moveOpen = $state(false);
   let refreshing = $state(false);
   let now = $state(Date.now());
@@ -117,6 +119,13 @@
       <div class="brand">
         <img src="/logo.png" alt="" />
         <div><b>Wygodna Dieta</b><span>Przypominajka</span></div>
+        <button
+          class="btn ghost sm icon bell" class:has={ov.notices_unread > 0} onclick={() => (noticesOpen = true)}
+          title={ov.notices_unread > 0 ? `Komunikaty - ${ov.notices_unread} ${plural(ov.notices_unread, 'nowy', 'nowe', 'nowych')}` : 'Komunikaty'}
+        >
+          <Icon name="bell" size={15} />
+          {#if ov.notices_unread > 0}<span class="dot"></span>{/if}
+        </button>
         <button class="btn ghost sm icon" onclick={refresh} disabled={refreshing} title="Sprawdź teraz">
           {#if refreshing || ov.refreshing}<span class="spinner"></span>{:else}<Icon name="refresh" size={15} />{/if}
         </button>
@@ -171,7 +180,7 @@
 
       <div class="foot">
         <button class="btn ghost sm" onclick={() => (settingsOpen = true)}><Icon name="settings" size={15} /> Ustawienia</button>
-        <button class="btn ghost sm" onclick={openPanel} title="Otwórz panel w przeglądarce"><Icon name="external" size={14} /> Panel WWW</button>
+        <button class="btn ghost sm" onclick={() => openPanel()} title="Otwórz panel w przeglądarce"><Icon name="external" size={14} /> Panel WWW</button>
         <span class="upd" title={ov.updated_at ?? ''}>{relTime(ov.updated_at)}</span>
       </div>
     </aside>
@@ -201,6 +210,10 @@
   <SettingsPanel overview={ov} {update} onupdate={(u) => (update = u)} oninstall={installUpdate} {installing} onclose={() => (settingsOpen = false)} onoverview={setOverview} ontoast={toast} />
 {/if}
 
+{#if noticesOpen}
+  <NoticesPanel onclose={() => (noticesOpen = false)} onoverview={setOverview} />
+{/if}
+
 {#if moveOpen && day && ov}
   <MoveDayDialog
     {day}
@@ -223,12 +236,19 @@
 
   .app { display: grid; grid-template-columns: 330px 1fr; height: 100vh; }
   .side { display: flex; flex-direction: column; background: var(--bg); border-right: 1px solid var(--border); min-height: 0; }
-  .brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px 12px 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 18px 14px 12px 18px; }
+  .brand .icon + .icon { margin-left: -8px; }
   .brand img { width: 34px; height: 34px; border-radius: 9px; }
   .brand div { display: flex; flex-direction: column; line-height: 1.15; flex: 1; }
   .brand b { font-family: var(--font-display); font-size: 15px; }
   .brand span { font-size: 12px; color: var(--muted); }
   .icon { width: 32px; padding: 0; }
+  .bell { position: relative; }
+  .bell.has { color: var(--blue); }
+  .bell .dot { position: absolute; top: 5px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--bg); }
+  .bell .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--red); animation: ping 1.8s ease-out infinite; }
+  @keyframes ping { from { transform: scale(1); opacity: .7; } to { transform: scale(2.8); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .bell .dot::after { animation: none; } }
 
   .summary {
     margin: 4px 14px 10px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: none; text-align: left;

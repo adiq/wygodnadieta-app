@@ -160,6 +160,21 @@ pub fn clear_credentials(app: AppHandle, state: S) -> Overview {
     ov
 }
 
+/// Komunikaty z panelu (zapisane przy ostatnim odświeżeniu).
+#[tauri::command]
+pub fn get_notices(state: S) -> Vec<crate::state::NoticeView> {
+    state.notice_list()
+}
+
+/// Lista komunikatów została otwarta - znacznik przy dzwonku gaśnie. Niczego nie wysyła do serwisu.
+#[tauri::command]
+pub fn mark_notices_seen(app: AppHandle, state: S) -> Overview {
+    state.mark_notices_seen();
+    let ov = state.overview();
+    reminders::publish(&app, &ov);
+    ov
+}
+
 /// Nawigacja zleconą z powiadomienia, zanim okno zdążyło się załadować.
 #[tauri::command]
 pub fn take_pending_navigation(state: S) -> Option<(String, String)> {

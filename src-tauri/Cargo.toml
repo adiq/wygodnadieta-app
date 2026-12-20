@@ -3,7 +3,7 @@ members = ["wd-core"]
 
 [package]
 name = "wygodna-reminder"
-version = "0.2.1"
+version = "0.2.2"
 description = "Przypominajka o wyborze menu Wygodnej Diety"
 authors = ["adiq"]
 license = "MIT"
