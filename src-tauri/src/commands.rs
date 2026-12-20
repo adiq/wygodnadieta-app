@@ -166,13 +166,21 @@ pub fn get_notices(state: S) -> Vec<crate::state::NoticeView> {
     state.notice_list()
 }
 
-/// Lista komunikatów została otwarta - znacznik przy dzwonku gaśnie. Niczego nie wysyła do serwisu.
+/// Lista komunikatów została otwarta - znacznik przy dzwonku gaśnie (lokalnie, bez żądania do serwisu).
 #[tauri::command]
 pub fn mark_notices_seen(app: AppHandle, state: S) -> Overview {
     state.mark_notices_seen();
     let ov = state.overview();
     reminders::publish(&app, &ov);
     ov
+}
+
+/// Zamyka komunikat w panelu (jak przycisk na stronie komunikatów); zwraca odświeżoną listę.
+#[tauri::command]
+pub async fn dismiss_notice(app: AppHandle, state: S<'_>, id: String) -> Result<Vec<crate::state::NoticeView>, String> {
+    state.dismiss_notice(&id).await?;
+    reminders::publish(&app, &state.overview());
+    Ok(state.notice_list())
 }
 
 /// Nawigacja zleconą z powiadomienia, zanim okno zdążyło się załadować.

@@ -446,6 +446,16 @@ impl WdClient {
 
     // ---------- zapis ----------
 
+    /// Zamyka komunikat w panelu (to samo, co „Zamknij” na stronie komunikatów).
+    pub async fn dismiss_notice(&self, id: &str) -> Result<()> {
+        self.ensure_writes_allowed()?;
+        if !is_digits(id) {
+            return Err(Error::Precondition("nieznany komunikat - odśwież aplikację".into()));
+        }
+        self.api(Method::Post, &format!("/api/account/notices/{id}/dismiss"), None).await?;
+        Ok(())
+    }
+
     /// Zapisuje ocenę dania z dostawy (1-5 gwiazdek) z opcjonalnymi uwagami.
     /// Wywołujący powinien potem pobrać dzień ponownie i sprawdzić, że ocena się utrwaliła.
     pub async fn rate(&self, date: NaiveDate, slot: &RatingSlot, rating: u8, comment: &str) -> Result<()> {

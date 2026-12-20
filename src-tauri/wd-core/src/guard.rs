@@ -70,6 +70,7 @@ enum Op {
     Selection,
     Rating,
     Reschedule,
+    DismissNotice,
 }
 
 /// Dopasowuje metodę i ścieżkę do allowlisty. Zwraca operację i dozwolone parametry query.
@@ -89,6 +90,7 @@ fn classify(method: Method, path: &str) -> Option<(Op, &'static [&'static str])>
         (Method::Put, ["account", "diets", d, "menu", "selection"]) if is_diet_id(d) => (Op::Selection, &[]),
         (Method::Put, ["account", "diets", d, "ratings", "day", day]) if is_diet_id(d) && is_date(day) => (Op::Rating, &[]),
         (Method::Post, ["account", "orders", o, "sets", "reschedule"]) if is_digits(o) => (Op::Reschedule, &[]),
+        (Method::Post, ["account", "notices", n, "dismiss"]) if is_digits(n) => (Op::DismissNotice, &[]),
         _ => return None,
     })
 }
@@ -136,6 +138,8 @@ pub fn check(method: Method, url: &url::Url, body: &str) -> Result<(), Blocked> 
         Op::Selection => check_selection_body(body),
         Op::Rating => check_rating_body(body),
         Op::Reschedule => check_reschedule_body(body),
+        Op::DismissNotice if body.is_empty() => Ok(()),
+        Op::DismissNotice => Err("zamknięcie komunikatu nie ma treści".to_string()),
     };
     checked.map_err(|why| blocked(method, full, why))?;
 
@@ -263,6 +267,7 @@ mod tests {
             (Method::Get, format!("{API}/account/orders"), ""),
             (Method::Get, format!("{API}/account/notices"), ""),
             (Method::Get, format!("{API}/account/notices/history"), ""),
+            (Method::Post, format!("{API}/account/notices/14/dismiss"), ""),
             (Method::Get, format!("{API}/account/diets/g18-100001/menu?order=800001"), ""),
             (Method::Get, format!("{API}/account/diets/g18-100001/menu"), ""),
             (Method::Get, format!("{API}/account/diets/g18-100001/days?order=800001"), ""),
@@ -310,8 +315,11 @@ mod tests {
             (Method::Put, format!("{API}/account/diets/g18-100001/ratings"), r#"{"stars":5}"#),
             (Method::Get, format!("{API}/account/orders/800001"), ""),
             (Method::Get, format!("{API}/account/dashboard"), ""),
-            // komunikaty tylko do odczytu - aplikacja niczego nie zamyka w panelu
-            (Method::Post, format!("{API}/account/notices/14/dismiss"), ""),
+            // komunikat można tylko zamknąć: bez treści, z liczbowym identyfikatorem
+            (Method::Post, format!("{API}/account/notices/14/dismiss"), "{}"),
+            (Method::Post, format!("{API}/account/notices/abc/dismiss"), ""),
+            (Method::Put, format!("{API}/account/notices/14/dismiss"), ""),
+            (Method::Post, format!("{API}/account/notices/14"), ""),
             (Method::Get, format!("{API}/account/notices/14"), ""),
             (Method::Get, format!("{API}/account/notices/history?offset=20"), ""),
             // dozwolona ścieżka, ale zła metoda / host / schemat / query

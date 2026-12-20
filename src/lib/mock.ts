@@ -250,6 +250,12 @@ export async function mockInvoke(cmd: string, a: any = {}): Promise<unknown> {
     case 'mark_notices_seen':
       notices.forEach((n) => (n.unread = false));
       return overview();
+    case 'dismiss_notice': {
+      await wait(300);
+      const n = notices.find((x) => x.id === a.id);
+      if (n) n.dismissed = true;
+      return clone(notices);
+    }
     case 'test_notification':
       return null;
     case 'storage_info':

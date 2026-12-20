@@ -394,6 +394,19 @@ impl AppState {
         list
     }
 
+    /// Zamyka komunikat w panelu wygodnadieta.pl - tylko znany, jeszcze niezamknięty.
+    pub async fn dismiss_notice(&self, id: &str) -> Result<(), String> {
+        let known = self.notices.lock().unwrap().notices.iter().any(|n| n.id == id && !n.dismissed);
+        if !known {
+            return Err("Tego komunikatu nie ma już na liście - odśwież aplikację.".into());
+        }
+        self.client.dismiss_notice(id).await.map_err(|e| e.to_string())?;
+        let mut store = self.notices.lock().unwrap();
+        store.set_dismissed(id);
+        self.files.save("notices.json", &*store);
+        Ok(())
+    }
+
     /// Użytkownik otworzył listę komunikatów - gasimy znacznik przy dzwonku (tylko lokalnie).
     pub fn mark_notices_seen(&self) {
         let mut store = self.notices.lock().unwrap();

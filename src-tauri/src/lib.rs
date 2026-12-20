@@ -108,6 +108,7 @@ pub fn run() {
             commands::take_pending_navigation,
             commands::get_notices,
             commands::mark_notices_seen,
+            commands::dismiss_notice,
         ])
         .build(tauri::generate_context!())
         .expect("błąd uruchamiania aplikacji");

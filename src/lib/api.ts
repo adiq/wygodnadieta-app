@@ -35,7 +35,8 @@ export const api = {
   checkUpdate: () => call<UpdateInfo>('check_update'),
   installUpdate: () => call<void>('install_update'),
   notices: () => call<Notice[]>('get_notices'),
-  markNoticesSeen: () => call<Overview>('mark_notices_seen')
+  markNoticesSeen: () => call<Overview>('mark_notices_seen'),
+  dismissNotice: (id: string) => call<Notice[]>('dismiss_notice', { id })
 };
 
 export async function on<T>(event: string, cb: (payload: T) => void): Promise<() => void> {

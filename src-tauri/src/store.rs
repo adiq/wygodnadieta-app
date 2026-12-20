@@ -111,7 +111,7 @@ impl LocalState {
 }
 
 /// Komunikaty z panelu i to, które z nich użytkownik już widział w aplikacji.
-/// „Widziane” trzymamy tylko lokalnie - aplikacja niczego nie zamyka po stronie serwisu.
+/// „Widziane” trzymamy lokalnie; zamknięcie w panelu to osobna, jawna akcja użytkownika.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct NoticeStore {
@@ -121,9 +121,22 @@ pub struct NoticeStore {
     pub seen: std::collections::BTreeSet<String>,
 }
 
+/// Po tylu dniach komunikat od autorów jest traktowany jako przeczytany.
+pub const APP_NOTICE_FRESH_DAYS: i64 = 30;
+
 impl NoticeStore {
     pub fn is_unread(&self, n: &wd_core::Notice) -> bool {
-        !n.dismissed && !self.seen.contains(&n.id)
+        // Starsze komunikaty od autorów nie świecą się jako nowe, np. po świeżej instalacji.
+        let stale = n.id.starts_with("app:")
+            && n.published_at.is_some_and(|t| Utc::now() - t > chrono::Duration::days(APP_NOTICE_FRESH_DAYS));
+        !n.dismissed && !stale && !self.seen.contains(&n.id)
+    }
+
+    /// Po zamknięciu komunikatu w panelu.
+    pub fn set_dismissed(&mut self, id: &str) {
+        if let Some(n) = self.notices.iter_mut().find(|n| n.id == id) {
+            n.dismissed = true;
+        }
     }
 
     /// Komunikaty od autorów, które dotyczą tej wersji aplikacji.
@@ -307,5 +320,35 @@ pub fn save_session(v: &str) {
 pub fn forget_github_token() {
     if let Some(e) = entry(KEYRING_GITHUB) {
         let _ = e.delete_credential();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wd_core::release::AppNotice;
+    use wd_core::Notice;
+
+    fn notice(id: &str, days_ago: i64, dismissed: bool) -> Notice {
+        Notice { id: id.into(), title: "t".into(), text: String::new(), published_at: Some(Utc::now() - chrono::Duration::days(days_ago)), dismissed }
+    }
+
+    #[test]
+    fn unread_notices() {
+        let app = |id: &str, days| AppNotice { notice: notice(id, days, false), min_version: None, max_version: None };
+        let mut s = NoticeStore {
+            notices: vec![notice("1", 90, false), notice("2", 1, true)],
+            app: vec![app("app:nowy", 3), app("app:stary", 31), AppNotice { max_version: Some("0.0.1".into()), ..app("app:inna-wersja", 1) }],
+            ..Default::default()
+        };
+        // Z panelu: niezamknięty liczy się bez względu na wiek; od autorów: tylko świeży i dla tej wersji.
+        assert_eq!(s.unread(), 2);
+        assert!(s.mark_seen());
+        assert_eq!(s.unread(), 0);
+        assert!(!s.mark_seen());
+        s.notices.push(notice("3", 0, false));
+        assert_eq!(s.unread(), 1);
+        s.set_dismissed("3");
+        assert_eq!(s.unread(), 0);
     }
 }

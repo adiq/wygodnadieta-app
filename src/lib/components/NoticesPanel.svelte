@@ -3,9 +3,26 @@
   import type { Notice, Overview } from '$lib/types';
   import Icon from './Icon.svelte';
 
-  let { onclose, onoverview }: { onclose: () => void; onoverview: (o: Overview) => void } = $props();
+  let { onclose, onoverview, ontoast }: {
+    onclose: () => void; onoverview: (o: Overview) => void; ontoast: (m: string, k?: 'ok' | 'err') => void;
+  } = $props();
 
   let list = $state<Notice[] | null>(null);
+  let busy = $state<string | null>(null);
+
+  /** Zamyka komunikat także w panelu na stronie; znaczniki „nowy” zostają do zamknięcia listy. */
+  async function dismiss(n: Notice) {
+    busy = n.id;
+    try {
+      const fresh = await api.dismissNotice(n.id);
+      const unread = new Set(list?.filter((x) => x.unread).map((x) => x.id));
+      list = fresh.map((x) => ({ ...x, unread: unread.has(x.id) && x.id !== n.id }));
+    } catch (e) {
+      ontoast(String(e), 'err');
+    } finally {
+      busy = null;
+    }
+  }
 
   // Lista zostaje z oznaczeniami „nowy” do zamknięcia panelu; kropka przy dzwonku gaśnie od razu.
   $effect(() => {
@@ -41,6 +58,17 @@
           </div>
           <h3>{n.title}</h3>
           {#if n.text}<p>{n.text}</p>{/if}
+          {#if n.source === 'panel'}
+            <div class="act">
+              {#if n.dismissed}
+                <span class="done"><Icon name="check" size={13} stroke={2.6} /> zamknięty w panelu</span>
+              {:else}
+                <button class="btn sm" onclick={() => dismiss(n)} disabled={busy !== null} title="Oznacza komunikat jako przeczytany także na stronie wygodnadieta.pl">
+                  {#if busy === n.id}<span class="spinner"></span>{:else}<Icon name="check" size={14} />{/if} Zamknij w panelu
+                </button>
+              {/if}
+            </div>
+          {/if}
         </article>
       {/each}
     {/if}
@@ -72,5 +100,7 @@
   .new { background: var(--blue); color: #fff; font-weight: 700; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; }
   .src.app { color: var(--primary-strong); font-weight: 600; }
   h3 { font-size: 14.5px; margin: 0 0 6px; }
+  .act { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .done { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--faint); }
   p { margin: 0; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
 </style>

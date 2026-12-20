@@ -30,7 +30,8 @@ makro, alergenami i składem), oceniać to, co przyjechało, oraz przenosić dni
 - **Oceny dań** jak w panelu: gwiazdki 1-5 i uwagi do 200 znaków dla dań z dostawy
   (panel przyjmuje oceny przez kilka dni po dostawie).
 - **Komunikaty** z panelu (np. zmiany dostaw przed świętami) i od autorów aplikacji: bez wyskakujących okienek,
-  nowe sygnalizuje tylko pulsująca kropka przy dzwonku w oknie.
+  nowe sygnalizuje tylko pulsująca kropka przy dzwonku w oknie. Otwarcie listy gasi kropkę lokalnie;
+  komunikat z panelu można też zamknąć w serwisie przyciskiem „Zamknij w panelu”.
 - **Aktualizacje z GitHuba**: aplikacja sprawdza nowe wydania i po kliknięciu pobiera instalator, weryfikuje go
   i instaluje.
 - **Praca w tle**: autostart z Windows (bez okna), zamknięcie okna chowa aplikację do zasobnika, ikona z czerwoną
@@ -45,7 +46,7 @@ Każde żądanie przechodzi przez `wd-core/src/guard.rs`:
 
 1. **Allowlist** - dozwolone są wyłącznie: logowanie, odczyt zamówień, menu, ocen i komunikatów, wybór dania
    (`menu/selection`), przeniesienie jednego dnia (`sets/reschedule`: podgląd albo zapis bez zgody na dopłatę)
-   i ocena dania (`ratings/day`). Każdy zapis ma sprawdzaną treść: przechodzą tylko znane pola o poprawnym kształcie.
+   ocena dania (`ratings/day`) i zamknięcie komunikatu (`notices/{id}/dismiss`, bez treści). Każdy zapis ma sprawdzaną treść: przechodzą tylko znane pola o poprawnym kształcie.
 2. **Blocklist** słów w adresie i treści (`cancel`, `pay`, `address`, `sets/diet`, `cart`, `password`, …) - niezależna druga warstwa.
 3. Przeniesienie dnia wymaga wcześniejszej symulacji tych samych dni; po operacji zamówienia są pobierane ponownie
    i porównywane (liczba zamówień, statusy, liczba dni, dni źródłowy/docelowy). Każda niezgodność **blokuje zapisy** do restartu.
@@ -74,7 +75,7 @@ Wszystko leży w katalogu konfiguracji aplikacji (`%APPDATA%\pl.wygodnareminder.
 | `cache.json` | ostatnia lista zamówień i dni oraz okno wyboru - z tego aplikacja startuje, zanim odpowie panel |
 | `menus/RRRR-MM-DD_zamówienie_produkt.json` | pełne menu dnia (wszystkie warianty), zapisywane przy każdym odświeżeniu, dopóki panel je zwraca |
 | `mymenu.json` | dania z dostawy i oceny |
-| `notices.json` | komunikaty z panelu i od autorów oraz to, które już widziałeś (tylko lokalnie - aplikacja nie zamyka komunikatów w panelu) |
+| `notices.json` | komunikaty z panelu i od autorów oraz to, które już widziałeś |
 | `photos/` | zdjęcia dań i ikony atrybutów |
 | `state.json`, `settings.json` | stan lokalny dni (oglądane, wysłane przypomnienia) i ustawienia |
 
@@ -114,6 +115,7 @@ i aplikacja przestanie działać. Żeby dodać komunikat, dopisz wpis i wypchnij
 - `id` - stały i unikalny; po nim aplikacja pamięta, że komunikat był już widziany (zmiana `id` pokaże go ponownie).
 - `text` - zwykły tekst (bez HTML i linków do kliknięcia), `\n\n` rozdziela akapity; do 4000 znaków, tytuł do 200.
 - `min_version`, `max_version` - opcjonalny zakres wersji aplikacji (włącznie), których komunikat dotyczy.
+- Wpis starszy niż 30 dni (wg `published_at`) nie jest już sygnalizowany jako nowy, np. po świeżej instalacji.
 - Usunięcie wpisu z pliku usuwa go z aplikacji. Komunikaty obsługują wersje od 0.2.2.
 
 ## Wydanie wersji

@@ -211,7 +211,7 @@
 {/if}
 
 {#if noticesOpen}
-  <NoticesPanel onclose={() => (noticesOpen = false)} onoverview={setOverview} />
+  <NoticesPanel onclose={() => (noticesOpen = false)} onoverview={setOverview} ontoast={toast} />
 {/if}
 
 {#if moveOpen && day && ov}
